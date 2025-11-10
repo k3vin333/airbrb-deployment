@@ -11,28 +11,28 @@ export default function LoginForm() {
 
     return fetch('http://localhost:5005/user/auth/login', {
       method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password })
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password })
     })
-    // (notes) response -> contains response.ok, response.status, response.json
-    .then(response => {
-      return response.json().then(data => {
-        if (!response.ok) {
-          throw new Error(data.error || 'Failed to login user');
-        }
-        return data;
+      // (notes) response -> contains response.ok, response.status, response.json
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to login user');
+          }
+          return data;
+        });
+      })
+      .then(data => {
+        const authToken = data.authToken;
+        localStorage.setItem('authToken', authToken);
+      })
+      .catch(error => {
+        console.error("Failed to login user", error.message);
+        // Add setError handling here
       });
-    })
-    .then(data => {
-      const authToken = data.authToken;
-      localStorage.setItem('authToken', authToken);
-    })
-    .catch(error => {
-      console.error("Failed to login user", error.message);
-      // Add setError handling here
-    });
   }
 
   return (
@@ -40,21 +40,21 @@ export default function LoginForm() {
       <form onSubmit={loginFormSubmit}>
         <label>
           Email
-          <input 
-          type="email" 
-          name="Email"
-          value={email}
-          /* Update email state on change */
-          onChange={(e) => setEmail(e.target.value)} />
+          <input
+            type="email"
+            name="Email"
+            value={email}
+            /* Update email state on change */
+            onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label>
           Password
-          <input 
-          type="password" 
-          name="Password" 
-          value={password}
-          /* Update password state on change */
-          onChange={(e) => setPassword(e.target.value)}/>
+          <input
+            type="password"
+            name="Password"
+            value={password}
+            /* Update password state on change */
+            onChange={(e) => setPassword(e.target.value)}/>
         </label>
         <input type="submit" value="Submit" />
       </form>
