@@ -13,7 +13,7 @@ export default function LoginForm() {
   // Handler function inside component so can access state
   const loginFormSubmit = (e) => {
     e.preventDefault();
-		// Clear previous errors
+    // Clear previous errors
     setError('');
 
     return fetch('http://localhost:5005/user/auth/login', {
@@ -35,7 +35,7 @@ export default function LoginForm() {
       .then(data => {
         const authToken = data.token;
         login(authToken);
-				navigate('/');
+        navigate('/');
       })
       .catch(error => {
         setError(error.message || "Unexpected error");
