@@ -1,15 +1,13 @@
-import AuthPage from '../pages/AuthPage';
-import RegisterForm from './components/RegisterForm';
-
-function RegisterPage() {
+function RegisterForm() {
   return (
-    <AuthPage 
-      title="Register" 
-      form={<RegisterForm />} 
-      linkText="Already have an account? Login" 
-      linkTo="/login" 
-    />
+    <form>
+      <label>
+        Name:
+        <input type="text" name="name" />
+      </label>
+      <input type="submit" value="Submit" />
+    </form>
   );
 }
 
-export default RegisterPage;
+export default RegisterForm;
