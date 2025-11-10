@@ -1,4 +1,4 @@
-function RegisterForm() {
+export default function RegisterForm() {
   return (
     <form>
       <label>
@@ -9,5 +9,3 @@ function RegisterForm() {
     </form>
   );
 }
-
-export default RegisterForm;

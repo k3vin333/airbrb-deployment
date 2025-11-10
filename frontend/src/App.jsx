@@ -4,11 +4,10 @@ import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
 import AuthPage from './pages/AuthPage';
 
-function App() {
+export default function App() {
   
   return (
     <BrowserRouter>
-      <p>Hi</p>
       <Routes>
         <Route path="/" element={<HomePage />}> </Route>
         <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
@@ -17,5 +16,3 @@ function App() {
     </BrowserRouter>
   );
 }
-
-export default App
