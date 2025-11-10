@@ -1,13 +1,20 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginForm() {
   // State for each email and password
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   // Handler function inside component so can access state
   const loginFormSubmit = (e) => {
     e.preventDefault();
+		// Clear previous errors
+    setError('');
 
     return fetch('http://localhost:5005/user/auth/login', {
       method: 'POST',
@@ -26,17 +33,18 @@ export default function LoginForm() {
         });
       })
       .then(data => {
-        const authToken = data.authToken;
-        localStorage.setItem('authToken', authToken);
+        const authToken = data.token;
+        login(authToken);
+				navigate('/');
       })
       .catch(error => {
-        console.error("Failed to login user", error.message);
-        // Add setError handling here
+        setError(error.message || "Unexpected error");
       });
   }
 
   return (
     <div className="loginForm">
+      {error && <div className="error-message">{error}</div>}
       <form onSubmit={loginFormSubmit}>
         <label>
           Email
