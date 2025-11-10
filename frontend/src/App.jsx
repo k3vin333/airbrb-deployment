@@ -1,13 +1,21 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import LoginForm from './components/LoginForm';
+import RegisterForm from './components/RegisterForm';
+
+
+
 
 function App() {
   
   return (
     <BrowserRouter>
+    <p>Hi</p>
       <Routes>
-        <Route path="/" element={<Home />}> </Route>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/" element={<HomePage />}> </Route>
+        <Route path="/login" element={<LoginForm />}> </Route>
+        <Route path="/register" element={<RegisterForm />}> </Route>
+
       </Routes>
     </BrowserRouter>
   );

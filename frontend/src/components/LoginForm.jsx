@@ -1,5 +1,5 @@
-import AuthPage from './AuthPage';
-import LoginForm from './Components/LoginForm';
+import AuthPage from '../pages/AuthPage';
+import LoginForm from './components/LoginForm';
 
 function LoginPage() {
   return (
