@@ -10,6 +10,8 @@ export default function LoginForm() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+
+
   // Handler function inside component so can access state
   const loginFormSubmit = (e) => {
     e.preventDefault();
