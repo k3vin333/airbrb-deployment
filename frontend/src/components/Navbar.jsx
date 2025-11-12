@@ -16,6 +16,12 @@ export default function Navbar() {
                 {!isLoggedIn && <Link to="/register" className="register-link">Register</Link>}
             </li>
             <li>
+                {isLoggedIn && <Link to="/hosted-listings" className="hosted-listings-link">Hosted Listings</Link>}
+            </li>
+            <li>
+                {isLoggedIn && <Link to="/all-listings" className="all-hosted-listings-link">All Listings</Link>}
+            </li>
+            <li>
                 {isLoggedIn && <LogoutButton></LogoutButton>}
             </li>
         </ul>

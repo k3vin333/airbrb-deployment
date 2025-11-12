@@ -13,12 +13,15 @@ export default function App() {
     Navbar, Homepage, and LoginForm can access auth state using useAuth()
 
     <BrowserRouter> must wrap components that use routing features, allows link, useNavigate() and routes to work
-    <Navbar> imported component from Navbar.jsx that conditionally shows Login/Register, Logout, Renders on every page
-    because insidee BrowserRouter, but outside Routes
+
+    <Navbar> imports component from Navbar.jsx that conditionally shows Login/Register, Logout, Renders on every page
+    because insidee BrowserRouter, but outside Routes. 
+    
+    <Navbar> Brings us to the page, http://localhost:3001/all-listings, then App.jsx renders the components of all listings
 
     Routes -> Routes renders the element prop of each <route>. login renders <AuthPage> (from /pages), and AuthPage 
-    receives <LoginForm /> as a prop. So the flow is: URL -> Routes element → AuthPage → receives form component as 
-    prop → renders it
+    receives <LoginForm /> as a prop. So the flow is: URL -> Routes element -> AuthPage -> receives form component as 
+    prop -> renders it
   */
   return (
     <AuthProvider>
