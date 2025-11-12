@@ -5,6 +5,8 @@ import RegisterForm from './components/RegisterForm';
 import AuthPage from './pages/AuthPage';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import HostedListings from './pages/HostedListings';
+import AllListings from './pages/AllListings';
 
 export default function App() {
   /*
@@ -31,6 +33,8 @@ export default function App() {
           <Route path="/" element={<HomePage />}> </Route>
           <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
           <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
+          <Route path="/hosted-listings" element={<HostedListings />}> </Route>
+          <Route path="/all-listings" element={<AllListings />}> </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>
