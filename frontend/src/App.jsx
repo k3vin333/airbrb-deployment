@@ -4,17 +4,31 @@ import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
 import AuthPage from './pages/AuthPage';
 import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/Navbar';
 
 export default function App() {
-  
+  /*
+    Notes:
+    <AuthProvider> Provides auth context (token, isLoggedIn, login, logout) to all child components
+    Navbar, Homepage, and LoginForm can access auth state using useAuth()
+
+    <BrowserRouter> must wrap components that use routing features, allows link, useNavigate() and routes to work
+    <Navbar> imported component from Navbar.jsx that conditionally shows Login/Register, Logout, Renders on every page
+    because insidee BrowserRouter, but outside Routes
+
+    Routes -> Routes renders the element prop of each <route>. login renders <AuthPage> (from /pages), and AuthPage 
+    receives <LoginForm /> as a prop. So the flow is: URL -> Routes element → AuthPage → receives form component as 
+    prop → renders it
+  */
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<HomePage />}> </Route>
-          <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
-          <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
-        </Routes>
+        <Navbar> </Navbar>
+          <Routes>
+            <Route path="/" element={<HomePage />}> </Route>
+            <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
+            <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
+          </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
