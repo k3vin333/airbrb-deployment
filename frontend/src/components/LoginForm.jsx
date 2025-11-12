@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import configData from '../config.json';
 
 export default function LoginForm() {
   // State for each email and password
@@ -10,6 +11,7 @@ export default function LoginForm() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const backendUrl = configData.backendUrl;
 
 
   // Handler function inside component so can access state
@@ -18,7 +20,7 @@ export default function LoginForm() {
     // Clear previous errors
     setError('');
 
-    return fetch('http://localhost:5005/user/auth/login', {
+    return fetch(`${backendUrl}/user/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

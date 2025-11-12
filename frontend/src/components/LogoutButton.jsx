@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import configData from '../config.json';
 
 export default function LogoutButton() {
   const [error, setError] = useState('');
   const { logout, token } = useAuth();
   const navigate = useNavigate();
 
+  const backendUrl = configData.backendUrl;
+
   // Handler function inside component so can access state
-  const logoutButtonSubmit = (e) => {
-    return fetch('http://localhost:5005/user/auth/logout', {
+  const logoutButtonSubmit = () => {
+    return fetch(`${backendUrl}/user/auth/logout`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -35,8 +38,8 @@ export default function LogoutButton() {
 
   return (
     <div className="logout-container">
-        {error && <div className="error-message">{error}</div>}
-        <button onClick={logoutButtonSubmit}>Logout</button>
+      {error && <div className="error-message">{error}</div>}
+      <button onClick={logoutButtonSubmit}>Logout</button>
     </div>
   );
 }

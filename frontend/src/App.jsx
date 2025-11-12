@@ -27,11 +27,11 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Navbar> </Navbar>
-          <Routes>
-            <Route path="/" element={<HomePage />}> </Route>
-            <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
-            <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
-          </Routes>
+        <Routes>
+          <Route path="/" element={<HomePage />}> </Route>
+          <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
+          <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
