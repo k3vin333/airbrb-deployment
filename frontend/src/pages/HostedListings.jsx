@@ -43,8 +43,15 @@ export default function HostedListings() {
       .then(data => {
 				const listingData = data.listings;
 				const filteredByUserEmail = listingData.filter(listing => listing.owner === email);
-				setData(filteredByUserEmail);
-        console.log(filteredByUserEmail);
+				
+				// Fetch full details with for each listing
+				return Promise.all(
+					filteredByUserEmail.map(listing => fetchListingDetail(listing.id))
+				);
+      })
+      .then(fullListings => {
+				// Full listings have all data including metadata
+				setData(fullListings);
 				setLoading(false);
       })
       .catch(error => {
@@ -52,6 +59,25 @@ export default function HostedListings() {
         setLoading(false);
       });
 	}, [email, backendUrl]);
+
+  // Helper function to fetch a listing's full details (including metadata)
+  const fetchListingDetail = (listingId) => {
+    return fetch(`${backendUrl}/listings/${listingId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to retrieve listing details');
+          }
+          return data.listing;
+        });
+      });
+  }
+  
 
   return (
     <div>
@@ -72,7 +98,12 @@ export default function HostedListings() {
           {data.map((listing) => (
             <div key={listing.id} className="hosted-listing">
               <h1>{listing.title}</h1>
-              <p>{listing.price}</p>
+              <p>Price per night: {listing.price}</p>
+              <img src={listing.thumbnail} alt="Listing Thumbnail"/>
+              <p>Total reviews: {listing.reviews.length}</p>
+              <p>Property type: {listing.metadata?.propertyType || 'N/A'}</p>
+              <p>Beds: {listing.metadata?.beds || 'N/A'}</p>
+              <p>Bathrooms: {listing.metadata?.bathrooms || 'N/A'}</p>
             </div>
           ))}
         </div>
