@@ -143,6 +143,10 @@ export default function HostedListings() {
     navigate(`/hosted-listings/${listingId}/edit`);
   }
 
+  const createListing = () => {
+    navigate(`/hosted-listings/create`);
+  }
+
   const deleteListing = (listingId) => {
     setError(null);
     return fetch(`${backendUrl}/listings/${listingId}`, {
@@ -180,6 +184,7 @@ export default function HostedListings() {
         }
       `}</style>
       <h1>Hosted Listings</h1>
+      <button onClick={() => createListing()}>Create Listing</button>
       {loading && <p>Loading...</p>}
       {!loading && error && (
         <h1 className="error-hosted-listings">
