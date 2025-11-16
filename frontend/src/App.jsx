@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import HostedListings from './pages/HostedListings';
 import AllListings from './pages/AllListings';
 import CreateHostedListing from './components/CreateHostedListing';
+import EditHostedListing from './components/EditHostedListing';
 
 export default function App() {
   /*
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
           <Route path="/hosted-listings" element={<HostedListings />}> </Route>
           <Route path="/hosted-listings/create" element={<CreateHostedListing />}> </Route>
+          <Route path="/hosted-listings/:listingId/edit" element={<EditHostedListing />}> </Route>
           <Route path="/all-listings" element={<AllListings />}> </Route>
         </Routes>
       </BrowserRouter>
