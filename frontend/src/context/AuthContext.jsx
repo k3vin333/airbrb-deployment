@@ -41,7 +41,7 @@ export function AuthProvider(props) {
   
       setEmail(decoded.email);
     } catch (error) {
-      console.error("Error in decoding jwt token");
+      console.error("Error in decoding jwt token", error);
     }
 
   }
