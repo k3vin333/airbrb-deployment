@@ -25,28 +25,79 @@ export default function EditHostedListing() {
       navigate("/login")
     }
 
-    // fetch(`${backendUrl}/listings/${listingId}`, {
-    //   method: 'GET',
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //   },
-    // })
-    //   .then(response => {
-    //     return response.json().then(data => {
-    //       if (!response.ok) {
-    //         throw new Error(data.error || 'Failed to retrieve listing details');
-    //       }
-    //       return data.listing;
-    //     });
-    //   });
-  }, [isLoggedIn, navigate, backendUrl, listingId]);
+
+
+    fetch(`${backendUrl}/listings/${listingId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to retrieve listing details');
+          }
+          return data;
+        });
+      })
+      .then(data => {
+        const listingData = data.listing;
+        if (listingData.owner === email) {
+          setTitle(listingData.title);
+          setAddress(listingData.address);
+          setPrice(listingData.price);
+          setThumbnail(listingData.thumbnail || '');
+          setPropertyType(listingData.metadata?.propertyType || '');
+          setBathrooms(listingData.metadata?.bathrooms?.toString() || '');
+          setBeds(listingData.metadata?.beds?.toString() || '');
+          setAmenities(listingData.metadata?.amenities?.join(', ') || '');
+          setPropertyImages(listingData.metadata?.propertyImages?.join(', ') || '');
+        } else {
+          navigate('/hosted-listings');
+        }
+      })
+      .catch(error => {
+        setError(error.message || 'Failed to load listing');
+      });
+  }, [isLoggedIn, navigate, backendUrl, listingId, email]);
 
   // Need to check auth that the user editing this hosted listing is also the user logged in
   const editListingSubmit = (e) => {
     e.preventDefault();
     setError('');
 
-    
+    const metadata = {
+      propertyType: propertyType,
+      bathrooms: parseInt(bathrooms) || 0,
+      beds: parseInt(beds) || 0,
+      amenities: amenities,
+      propertyImages: propertyImages
+    };
+
+    return fetch(`${backendUrl}/listings/${listingId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ title, address, price, thumbnail, metadata })
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to edit listing');
+          }
+          return data;
+        });
+      })
+      .then(() => {
+        console.log(propertyImages)
+        navigate('/hosted-listings');
+      })
+      .catch(error => {
+        setError(error.message || "Unexpected error");
+      });
   }
   
   return(
