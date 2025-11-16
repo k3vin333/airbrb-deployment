@@ -18,6 +18,10 @@ export default function HostedListings() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showPublishModal, setShowPublishModal] = useState(false);
+  const [publishingListingId, setPublishingListingId] = useState(null);
+  const [availabilityRanges, setAvailabilityRanges] = useState([{ from: '', to: '' }]);
+  const [publishError, setPublishError] = useState('');
 
   const backendUrl = configData.backendUrl;
 
@@ -171,6 +175,98 @@ export default function HostedListings() {
       });
   }
 
+  const openPublishModal = (listingId) => {
+    setPublishingListingId(listingId);
+    setAvailabilityRanges([{ from: '', to: '' }]);
+    setPublishError('');
+    setShowPublishModal(true);
+  }
+
+  const closePublishModal = () => {
+    setShowPublishModal(false);
+    setPublishingListingId(null);
+    setAvailabilityRanges([{ from: '', to: '' }]);
+    setPublishError('');
+  }
+
+  const addAvailabilityRange = () => {
+    setAvailabilityRanges([...availabilityRanges, { from: '', to: '' }]);
+  }
+
+  const removeAvailabilityRange = (index) => {
+    if (availabilityRanges.length > 1) {
+      setAvailabilityRanges(availabilityRanges.filter((_, i) => i !== index));
+    }
+  }
+
+  const updateAvailabilityRange = (index, field, value) => {
+    const updated = [...availabilityRanges];
+    updated[index][field] = value;
+    setAvailabilityRanges(updated);
+  }
+
+  const publishListing = (listingId) => {
+    setPublishError('');
+
+    // Validate that at least one range
+    if (availabilityRanges.length === 0) {
+      setPublishError('At least one availability date range is required');
+      return;
+    }
+
+    // all ranges must have from and to dates, and to must be after from
+    for (let i = 0; i < availabilityRanges.length; i++) {
+      const range = availabilityRanges[i];
+      if (!range.from || !range.to) {
+        setPublishError('All date ranges must have both start and end dates');
+        return;
+      }
+      if (new Date(range.to) <= new Date(range.from)) {
+        setPublishError('End date must be after start date for all ranges');
+        return;
+      }
+    }
+
+    // Format availability array for API
+    const availability = availabilityRanges.map(range => ({
+      from: range.from,
+      to: range.to
+    }));
+
+    return fetch(`${backendUrl}/listings/publish/${listingId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ availability })
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to publish listing');
+          }
+        });
+      })
+      .then(() => {
+        // Refresh the listing data to get updated published status
+        return fetchListingDetail(listingId);
+      })
+      .then(updatedListing => {
+        setData(prevData => 
+          prevData.map(listing => 
+            listing.id === listingId 
+              ? { ...updatedListing, id: listingId }
+              : listing
+          )
+        );
+        closePublishModal();
+      })
+      .catch(error => {
+        setPublishError(error.message || "Unexpected error");
+      });
+  }
+
   return (
     <div>
       <style>{`
@@ -218,14 +314,102 @@ export default function HostedListings() {
               <p>Property type: {listing.metadata?.propertyType || 'N/A'}</p>
               <p>Beds: {listing.metadata?.beds || 'N/A'}</p>
               <p>Bathrooms: {listing.metadata?.bathrooms || 'N/A'}</p>
+              {listing.published && <p>Published</p>}
               <button onClick={() => editListing(listing.id)}>Edit Listing</button>
               <button onClick={() => deleteListing(listing.id)}>Delete Listing</button>
+              {!listing.published && (
+                <button onClick={() => openPublishModal(listing.id)}>Publish Listing</button>
+              )}
             </div>
           ))}
         </div>
       )}
 
-      
+      {showPublishModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            padding: '20px',
+            borderRadius: '8px',
+            maxWidth: '500px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflow: 'auto'
+          }}>
+            <h2>Publish Listing</h2>
+            <p>Add availability date ranges for this listing</p>
+            {publishError && <div style={{ color: 'red', marginBottom: '10px' }}>{publishError}</div>}
+            
+            {availabilityRanges.map((range, index) => (
+              <div key={index} style={{ marginBottom: '15px', padding: '10px', border: '1px solid #ccc', borderRadius: '4px' }}>
+                <label style={{ display: 'block', marginBottom: '5px' }}>
+                  Start Date
+                  <input
+                    type="date"
+                    value={range.from}
+                    onChange={(e) => updateAvailabilityRange(index, 'from', e.target.value)}
+                    style={{ display: 'block', width: '50%', marginTop: '5px', padding: '5px' }}
+                    required
+                  />
+                </label>
+                <label style={{ display: 'block', marginBottom: '5px' }}>
+                  End Date
+                  <input
+                    type="date"
+                    value={range.to}
+                    onChange={(e) => updateAvailabilityRange(index, 'to', e.target.value)}
+                    style={{ display: 'block', width: '50%', marginTop: '5px', padding: '5px' }}
+                    required
+                  />
+                </label>
+                {availabilityRanges.length > 1 && (
+                  <button 
+                    type="button"
+                    onClick={() => removeAvailabilityRange(index)}
+                    style={{ marginTop: '5px', padding: '5px 10px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                  >
+                    Remove Range
+                  </button>
+                )}
+              </div>
+            ))}
+            
+            <button 
+              type="button"
+              onClick={addAvailabilityRange}
+              style={{ marginBottom: '15px', padding: '8px 15px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+            >
+              Add Another Range
+            </button>
+            
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button 
+                onClick={() => publishListing(publishingListingId)}
+                style={{ padding: '8px 15px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+              >
+                Publish
+              </button>
+              <button 
+                onClick={closePublishModal}
+                style={{ padding: '8px 15px', backgroundColor: '#6c757d', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
