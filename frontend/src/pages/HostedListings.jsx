@@ -6,29 +6,29 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 export default function HostedListings() {
-	// user email is contained within the JWT token as per service.js in backend
-	// But we can also store email in AuthContext for simpler use without decoding.
-	// Added decode functionto AuthContext.js
+  // user email is contained within the JWT token as per service.js in backend
+  // But we can also store email in AuthContext for simpler use without decoding.
+  // Added decode functionto AuthContext.js
 
-	const { email, token } = useAuth();
-	const navigate = useNavigate();
+  const { email, token } = useAuth();
+  const navigate = useNavigate();
   // console.log(token)
-	
-	// Step 2: Map API objects to HTML
-	const [data, setData] = useState([]);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState(null);
+  
+  // Step 2: Map API objects to HTML
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-	const backendUrl = configData.backendUrl;
+  const backendUrl = configData.backendUrl;
 
-	useEffect(() => {
-		// Don't fetch if user is not logged in
-		if (!email) {
-			setLoading(false);
-			return;
-		}
+  useEffect(() => {
+    // Don't fetch if user is not logged in
+    if (!email) {
+      setLoading(false);
+      return;
+    }
 
-		fetch(`${backendUrl}/listings`, {
+    fetch(`${backendUrl}/listings`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -43,30 +43,30 @@ export default function HostedListings() {
         });
       })
       .then(data => {
-				const listingData = data.listings;
-				const filteredByUserEmail = listingData.filter(listing => listing.owner === email);
-				
-				// Fetch full details with for each listing
-				return Promise.all(
-					filteredByUserEmail.map(summaryListing => 
-						fetchListingDetail(summaryListing.id).then(fullListing => ({
-							...fullListing,
+        const listingData = data.listings;
+        const filteredByUserEmail = listingData.filter(listing => listing.owner === email);
+        
+        // Fetch full details with for each listing
+        return Promise.all(
+          filteredByUserEmail.map(summaryListing => 
+            fetchListingDetail(summaryListing.id).then(fullListing => ({
+              ...fullListing,
               // Preserve id from summary to parse into delete function
-							id: summaryListing.id
-						}))
-					)
-				);
+              id: summaryListing.id
+            }))
+          )
+        );
       })
       .then(fullListings => {
-				// Full listings have all data including metadata and id
-				setData(fullListings);
-				setLoading(false);
+        // Full listings have all data including metadata and id
+        setData(fullListings);
+        setLoading(false);
       })
       .catch(error => {
         setError(error.message || "Unexpected error");
         setLoading(false);
       });
-	}, [email, backendUrl]);
+  }, [email, backendUrl]);
 
   // Calculate average rating from reviews
   const calculateRating = (reviews) => {
@@ -191,7 +191,7 @@ export default function HostedListings() {
           There was an error retrieving hosted listings: {error}
         </h1>
       )}
-            {!loading && !error && data.length === 0 && (
+      {!loading && !error && data.length === 0 && (
         <h1 className="no-hosted-listings">
           There are no listings
         </h1>
@@ -229,4 +229,3 @@ export default function HostedListings() {
     </div>
   );
 }
-

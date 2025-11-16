@@ -5,7 +5,7 @@ import configData from "../config.json"
 
 export default function EditHostedListing() {
   const { listingId } = useParams();
-  const { isLoggedIn, token, email } = useAuth()
+  const { isLoggedIn, token, email } = useAuth();
   const backendUrl = configData.backendUrl;
   const navigate = useNavigate();
 
