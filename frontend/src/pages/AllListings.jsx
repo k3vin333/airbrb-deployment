@@ -9,6 +9,15 @@ export default function AllListings() {
   const [error, setError] = useState(null);
   const { token, email } = useAuth();
 
+  const [searchText, setSearchText] = useState('');
+  const [minBeds, setMinBeds] = useState('');
+  const [maxBeds, setMaxBeds] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [ratingOrder, setRatingOrder] = useState('');
+  const [activeFilter, setActiveFilter] = useState('');
+
   useEffect(() => {
     fetch(`${backendUrl}/listings`, {
       method: 'GET',
