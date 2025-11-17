@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import HomePage from './pages/HomePage';
 import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
 import AuthPage from './pages/AuthPage';
@@ -21,7 +20,7 @@ export default function App() {
     <Navbar> imports component from Navbar.jsx that conditionally shows Login/Register, Logout, Renders on every page
     because insidee BrowserRouter, but outside Routes. 
     
-    <Navbar> Brings us to the page, http://localhost:3001/all-listings, then App.jsx renders the components of all listings
+    <Navbar> Brings us to the page, http://localhost:3001/, then App.jsx renders the components of all listings
 
     Routes -> Routes renders the element prop of each <route>. login renders <AuthPage> (from /pages), and AuthPage 
     receives <LoginForm /> as a prop. So the flow is: URL -> Routes element -> AuthPage -> receives form component as 
@@ -32,13 +31,12 @@ export default function App() {
       <BrowserRouter>
         <Navbar> </Navbar>
         <Routes>
-          <Route path="/" element={<HomePage />}> </Route>
+          <Route path="/" element={<AllListings />}> </Route>
           <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
           <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
           <Route path="/hosted-listings" element={<HostedListings />}> </Route>
           <Route path="/hosted-listings/create" element={<CreateHostedListing />}> </Route>
           <Route path="/hosted-listings/:listingId/edit" element={<EditHostedListing />}> </Route>
-          <Route path="/all-listings" element={<AllListings />}> </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>

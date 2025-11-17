@@ -267,6 +267,48 @@ export default function HostedListings() {
       });
   }
 
+  const unpublishListing = (listingId) => {
+    setError(null);
+    return fetch(`${backendUrl}/listings/unpublish/${listingId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to unpublish listing');
+          }
+        });
+      })
+      .then(() => {
+        // Refresh the listing data to get updated published status
+        return fetchListingDetail(listingId);
+      })
+      .then(updatedListing => {
+        setData(prevData => {
+          // Create a new array by mapping through all existing listings
+          const updatedData = prevData.map(listing => {
+            // Check if this is the listing we just unpublished
+            if (listing.id === listingId) {
+              // Replace it with the fresh data from the server, ensuring id is preserved
+              return { ...updatedListing, id: listingId };
+            } else {
+              // Keep all other listings unchanged
+              return listing;
+            }
+          });
+          // Return the new array to update the state
+          return updatedData;
+        });
+      })
+      .catch(error => {
+        setError(error.message || "Unexpected error");
+      });
+  }
+
   return (
     <div>
       <style>{`
@@ -319,6 +361,9 @@ export default function HostedListings() {
               <button onClick={() => deleteListing(listing.id)}>Delete Listing</button>
               {!listing.published && (
                 <button onClick={() => openPublishModal(listing.id)}>Publish Listing</button>
+              )}
+              {listing.published && (
+                <button onClick={() => unpublishListing(listing.id)}>Unpublish Listing</button>
               )}
             </div>
           ))}
