@@ -224,10 +224,8 @@ export default function SelectedListing() {
             setUserBookings(bookings);
           })
           .catch(() => {
-            // Silently fail - bookings will refresh on next page load
           });
 
-        // Hide success message after 5 seconds
         setTimeout(() => {
           setBookingSuccess('');
         }, 5000);
@@ -329,6 +327,18 @@ export default function SelectedListing() {
             </label>
             <button type="submit">Confirm Booking</button>
           </form>
+          {userBookings.length > 0 && (
+            <div className="user-bookings-summary">
+              <h3>Your Bookings</h3>
+              {userBookings.map(booking => (
+                <div key={booking.id}>
+                  <p>
+                    {booking.dateRange?.start || booking.dateRange?.from || 'N/A'} - {booking.dateRange?.end || booking.dateRange?.to || 'N/A'} (Status: {booking.status})
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
