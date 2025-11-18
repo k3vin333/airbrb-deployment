@@ -15,9 +15,11 @@ export default function AllListings() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
   const [ratingOrder, setRatingOrder] = useState('');
   const [activeFilter, setActiveFilter] = useState('');
-
+  const [filteredListings, setFilteredListings] = useState([]);
+  
   useEffect(() => {
     fetch(`${backendUrl}/listings`, {
       method: 'GET',
@@ -105,6 +107,93 @@ export default function AllListings() {
   return (
     <div>
       <h1>All Listings</h1>
+      <div className="search-section">
+        <form onSubmit={(e) => { e.preventDefault(); }}>
+          <label>
+            Search (Title or City)
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search listings..."
+            />
+          </label>
+          
+          <label>
+            Min Bedrooms
+            <input
+              type="number"
+              value={minBeds}
+              onChange={(e) => setMinBeds(e.target.value)}
+              min="0"
+            />
+          </label>
+          
+          <label>
+            Max Bedrooms
+            <input
+              type="number"
+              value={maxBeds}
+              onChange={(e) => setMaxBeds(e.target.value)}
+              min="0"
+            />
+          </label>
+          
+          <label>
+            Start Date
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+          </label>
+          
+          <label>
+            End Date
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </label>
+          
+          <label>
+            Min Price
+            <input
+              type="number"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              min="0"
+              step="0.01"
+            />
+          </label>
+          
+          <label>
+            Max Price
+            <input
+              type="number"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              min="0"
+              step="0.01"
+            />
+          </label>
+          
+          <label>
+            Rating Order
+            <select
+              value={ratingOrder}
+              onChange={(e) => setRatingOrder(e.target.value)}
+            >
+              <option value="">None</option>
+              <option value="desc">Highest to Lowest</option>
+              <option value="asc">Lowest to Highest</option>
+            </select>
+          </label>
+          
+          <button type="submit">Search</button>
+        </form>
+      </div>
       {!loading && !error && data && (
         <div>
           {data.listings.map((listing) => (
