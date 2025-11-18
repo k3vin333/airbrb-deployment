@@ -288,40 +288,48 @@ export default function AllListings() {
       </div>
       {!loading && !error && data && (
         <div>
-          {(activeFilter || searchText.trim()) 
+          {(activeFilter || searchText.trim())
             ? filteredListings.map((listing) => (
-                <div key={listing.id} className="hosted-listing" onClick={() => {
+              <div
+                key={listing.id}
+                className="hosted-listing"
+                onClick={() => {
                   if (listing.id) {
-                    //Include in the search context the startDate and Enddate 
+                    // Include in the search context the startDate and endDate
                     navigate(`/listings/${listing.id}`, {
-                      state: { startDate, endDate }
+                      state: { startDate, endDate },
                     });
                   } else {
                     console.error('Listing ID is missing:', listing);
                   }
-                }}>
-                  <h3>{listing.title}</h3>
-                  <img src={listing.thumbnail} alt="Listing Thumbnail"/>
-                  <p>Total Reviews: {listing.reviews?.length || 0}</p>
-                  <p>Price (per night): {listing.price}</p>
-                </div>
-              ))
+                }}
+              >
+                <h3>{listing.title}</h3>
+                <img src={listing.thumbnail} alt="Listing Thumbnail" />
+                <p>Total Reviews: {listing.reviews?.length || 0}</p>
+                <p>Price (per night): {listing.price}</p>
+              </div>
+            ))
             : data.listings.map((listing) => (
-                <div key={listing.id} className="hosted-listing" onClick={() => {
+              <div
+                key={listing.id}
+                className="hosted-listing"
+                onClick={() => {
                   if (listing.id) {
                     navigate(`/listings/${listing.id}`, {
-                      state: { startDate, endDate }
+                      state: { startDate, endDate },
                     });
                   } else {
                     console.error('Listing ID is missing:', listing);
                   }
-                }}>
-                  <h3>{listing.title}</h3>
-                  <img src={listing.thumbnail} alt="Listing Thumbnail"/>
-                  <p>Total Reviews: {listing.reviews?.length || 0}</p>
-                  <p>Price (per night): {listing.price}</p>
-                </div>
-              ))}
+                }}
+              >
+                <h3>{listing.title}</h3>
+                <img src={listing.thumbnail} alt="Listing Thumbnail" />
+                <p>Total Reviews: {listing.reviews?.length || 0}</p>
+                <p>Price (per night): {listing.price}</p>
+              </div>
+            ))}
         </div>
       )}
     </div>
