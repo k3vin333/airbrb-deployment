@@ -1,9 +1,11 @@
 import configData from '../config.json';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function AllListings() {
   const backendUrl = configData.backendUrl;
+  const navigate = useNavigate();
   const [data, setData] = useState({ listings: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -288,7 +290,13 @@ export default function AllListings() {
         <div>
           {(activeFilter || searchText.trim()) 
             ? filteredListings.map((listing) => (
-                <div key={listing.id} className="hosted-listing">
+                <div key={listing.id} className="hosted-listing" onClick={() => {
+                  if (listing.id) {
+                    navigate(`/listings/${listing.id}`);
+                  } else {
+                    console.error('Listing ID is missing:', listing);
+                  }
+                }}>
                   <h3>{listing.title}</h3>
                   <img src={listing.thumbnail} alt="Listing Thumbnail"/>
                   <p>Total Reviews: {listing.reviews?.length || 0}</p>
@@ -296,7 +304,13 @@ export default function AllListings() {
                 </div>
               ))
             : data.listings.map((listing) => (
-                <div key={listing.id} className="hosted-listing">
+                <div key={listing.id} className="hosted-listing" onClick={() => {
+                  if (listing.id) {
+                    navigate(`/listings/${listing.id}`);
+                  } else {
+                    console.error('Listing ID is missing:', listing);
+                  }
+                }}>
                   <h3>{listing.title}</h3>
                   <img src={listing.thumbnail} alt="Listing Thumbnail"/>
                   <p>Total Reviews: {listing.reviews?.length || 0}</p>

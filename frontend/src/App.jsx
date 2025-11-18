@@ -8,6 +8,7 @@ import HostedListings from './pages/HostedListings';
 import AllListings from './pages/AllListings';
 import CreateHostedListing from './components/CreateHostedListing';
 import EditHostedListing from './components/EditHostedListing';
+import SelectedListing from './pages/SelectedListing'
 
 export default function App() {
   /*
@@ -32,6 +33,7 @@ export default function App() {
         <Navbar> </Navbar>
         <Routes>
           <Route path="/" element={<AllListings />}> </Route>
+          <Route path="/listings/:listingId" element={<SelectedListing />}> </Route>
           <Route path="/login" element={<AuthPage title="Login" form={<LoginForm />} linkText="Don't have an account? Register" linkTo="/register" />} />
           <Route path="/register" element={<AuthPage title="Register" form={<RegisterForm />} linkText="Already registered? Login" linkTo="/login" />} />
           <Route path="/hosted-listings" element={<HostedListings />}> </Route>
