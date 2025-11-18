@@ -104,6 +104,33 @@ export default function AllListings() {
         return alphabeticalListings;
       });
   };
+
+  const applyFilters = () => {
+    let filtered = [...data.listings];
+
+    // build our filter, since im working solo I only need to focus on 1 filter at a time
+    let currentFilter = '';
+    if (minBeds || maxBeds) {
+      currentFilter = 'bedrooms';
+    } else if (startDate || endDate) {
+      currentFilter = 'dates';
+    } else if (minPrice || maxPrice) {
+      currentFilter = 'price';
+    } else if (ratingOrder) {
+      currentFilter = 'rating';
+    }
+
+    if (currentFilter === 'price') {
+      // If mininum/maximum price exists, parseFloat, if not, sset to 0/infinity to ensure theres always a number
+      const min = minPrice ? parseFloat(minPrice) : 0;
+      const max = maxPrice ? parseFloat(maxPrice) : Infinity;
+      filtered = filtered.filter(listing => {
+        const price = parseFloat(listing.price) || 0;
+        return price >= min && price <= max;
+      });
+    }
+  };
+
   return (
     <div>
       <h1>All Listings</h1>
