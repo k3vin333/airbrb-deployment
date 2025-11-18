@@ -14,7 +14,7 @@ const calculateAverageRating = (listingReviews) => {
 export default function SelectedListing() {
   const backendUrl = configData.backendUrl;
   const { listingId } = useParams();
-  const { token } = useAuth();
+  const { token, isLoggedIn } = useAuth();
   const [title, setTitle] = useState('');
   const [address, setAddress] = useState('');
   // If user used date range set state to true, then display price per stay
@@ -209,6 +209,7 @@ export default function SelectedListing() {
           ))}
         </div>
       )}
+      {isLoggedIn && <button>Book</button>}
     </div>
   );
 }

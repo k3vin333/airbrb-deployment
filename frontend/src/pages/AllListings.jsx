@@ -37,9 +37,17 @@ export default function AllListings() {
           return data;
         });
       })
-      .then(data => {
-        const listings = (data.listings || []).filter(listing => listing.published || listing.owner === email);
-        const alphabeticalListings = [...listings].sort((a, b) => a.title.localeCompare(b.title));
+      .then(async data => {
+        const summaryListings = data.listings || [];
+        const detailedListings = await Promise.all(
+          summaryListings.map(summary => fetchListingDetail(summary.id))
+        );
+        const listingsWithId = detailedListings.map((fullListing, index) => ({
+          ...fullListing,
+          id: summaryListings[index].id,
+        }));
+        const visibleListings = listingsWithId.filter(listing => listing.published || listing.owner === email);
+        const alphabeticalListings = [...visibleListings].sort((a, b) => a.title.localeCompare(b.title));
 
         if (!token) {
           setData({ listings: alphabeticalListings });
@@ -191,6 +199,21 @@ export default function AllListings() {
 
     setFilteredListings(filtered);
     setActiveFilter(currentFilter);
+  };
+
+  const fetchListingDetail = (listingId) => {
+    return fetch(`${backendUrl}/listings/${listingId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+      .then(response => response.json().then(data => {
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to retrieve listing details');
+        }
+        return data.listing;
+      }));
   };
 
   return (
