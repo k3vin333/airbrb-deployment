@@ -45,6 +45,8 @@ export default function AllListings() {
         const listingsWithId = detailedListings.map((fullListing, index) => ({
           ...fullListing,
           id: summaryListings[index].id,
+          owner: summaryListings[index].owner,
+          published: fullListing.published ?? summaryListings[index].published,
         }));
         const visibleListings = listingsWithId.filter(listing => listing.published || listing.owner === email);
         const alphabeticalListings = [...visibleListings].sort((a, b) => a.title.localeCompare(b.title));
