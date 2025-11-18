@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import configData from '../config.json';
 
 export default function SelectedListing() {
@@ -19,6 +19,9 @@ export default function SelectedListing() {
     const [bathrooms, setBathrooms] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const location = useLocation();
+    const { state } = location;
 
     useEffect(() => {
         if (!listingId) {
@@ -54,12 +57,18 @@ export default function SelectedListing() {
                 setNumBedrooms(listing.metadata?.bedrooms ?? '');
                 setBathrooms(listing.metadata?.bathrooms ?? '');
                 setLoading(false);
+
+                if (state?.startDate && state?.endDate) {
+                    setDateRange(true);
+                } else {
+                    setDateRange(false);
+                }
             })
             .catch(fetchError => {
                 setError(fetchError.message || 'Failed to load listing');
                 setLoading(false);
             });
-    }, [backendUrl, listingId]);
+    }, [backendUrl, listingId, state]);
 
     return(
         <div className="selected-listing">

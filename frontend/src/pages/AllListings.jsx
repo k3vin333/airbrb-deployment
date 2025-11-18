@@ -292,7 +292,10 @@ export default function AllListings() {
             ? filteredListings.map((listing) => (
                 <div key={listing.id} className="hosted-listing" onClick={() => {
                   if (listing.id) {
-                    navigate(`/listings/${listing.id}`);
+                    //Include in the search context the startDate and Enddate 
+                    navigate(`/listings/${listing.id}`, {
+                      state: { startDate, endDate }
+                    });
                   } else {
                     console.error('Listing ID is missing:', listing);
                   }
@@ -306,7 +309,9 @@ export default function AllListings() {
             : data.listings.map((listing) => (
                 <div key={listing.id} className="hosted-listing" onClick={() => {
                   if (listing.id) {
-                    navigate(`/listings/${listing.id}`);
+                    navigate(`/listings/${listing.id}`, {
+                      state: { startDate, endDate }
+                    });
                   } else {
                     console.error('Listing ID is missing:', listing);
                   }
