@@ -36,6 +36,11 @@ export default function SelectedListing() {
   const [bookingEndDate, setBookingEndDate] = useState('');
   const [bookingError, setBookingError] = useState('');
   const [bookingSuccess, setBookingSuccess] = useState('');
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [newReviewRating, setNewReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [reviewError, setReviewError] = useState('');
 
   const location = useLocation();
   const { state } = location;
@@ -235,6 +240,120 @@ export default function SelectedListing() {
       });
   };
 
+  const openReviewModal = () => {
+    const eligibleBookings = userBookings.filter(booking => booking.status === 'accepted' || booking.status === 'pending');
+    if (eligibleBookings.length > 0) {
+      setSelectedBookingId(eligibleBookings[0].id);
+      setShowReviewModal(true);
+      setReviewError('');
+      setNewReviewRating(0);
+      setReviewComment('');
+    }
+  };
+
+  const closeReviewModal = () => {
+    setShowReviewModal(false);
+    setNewReviewRating(0);
+    setReviewComment('');
+    setReviewError('');
+    setSelectedBookingId(null);
+  };
+
+  const handleReviewSubmit = (e) => {
+    e.preventDefault();
+    setReviewError('');
+
+    if (newReviewRating === 0) {
+      setReviewError('Please select a rating');
+      return;
+    }
+
+    if (!selectedBookingId) {
+      setReviewError('Please select a booking');
+      return;
+    }
+
+    fetch(`${backendUrl}/listings/${listingId}/review/${selectedBookingId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        review: {
+          rating: newReviewRating,
+          text: reviewComment,
+        },
+      }),
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to submit review');
+          }
+          return data;
+        });
+      })
+      .then(() => {
+        closeReviewModal();
+        // Refresh listing data to show new review
+        fetch(`${backendUrl}/listings/${listingId}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+          .then(response => {
+            return response.json().then(data => {
+              if (!response.ok) {
+                throw new Error(data.error || 'Failed to retrieve listing details');
+              }
+              return data;
+            });
+          })
+          .then(data => {
+            const listing = data.listing;
+            setReviews(listing.reviews || []);
+            setReviewRating(calculateAverageRating(listing.reviews || []));
+          })
+          .catch(() => {
+          });
+      })
+      .catch(fetchError => {
+        setReviewError(fetchError.message || 'Failed to submit review');
+      });
+  };
+
+  const renderStarRatingSelector = () => {
+    const starPath = "M14.1,0.43l3.44,8.05l8.72,0.78c0.39,0.03,0.67,0.37,0.64,0.76c-0.02,0.19-0.1,0.35-0.24,0.47l0,0l-6.6,5.76l1.95,8.54c0.09,0.38-0.15,0.75-0.53,0.84c-0.19,0.04-0.39,0-0.54-0.1l-7.5-4.48l-7.52,4.5c-0.33,0.2-0.76,0.09-0.96-0.24c-0.1-0.16-0.12-0.35-0.08-0.52h0l1.95-8.54l-6.6-5.76c-0.29-0.25-0.32-0.7-0.07-0.99C0.3,9.35,0.48,9.28,0.66,9.27l8.7-0.78l3.44-8.06c0.15-0.36,0.56-0.52,0.92-0.37C13.9,0.13,14.03,0.27,14.1,0.43L14.1,0.43L14.1,0.43z";
+
+    return (
+      <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+        <svg width="0" height="0" style={{ position: 'absolute' }}>
+          <defs>
+            <symbol viewBox="0 0 25 25" id="review-star-selector">
+              <path d={starPath} />
+            </symbol>
+          </defs>
+        </svg>
+        {[1, 2, 3, 4, 5].map(rating => (
+          <svg
+            key={rating}
+            className={newReviewRating >= rating ? 'c-icon active' : 'c-icon'}
+            width="30"
+            height="30"
+            viewBox="0 0 25 25"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setNewReviewRating(rating)}
+          >
+            <use href="#review-star-selector" />
+          </svg>
+        ))}
+        <span style={{ marginLeft: '10px' }}>{newReviewRating > 0 ? `${newReviewRating} / 5` : 'Select rating'}</span>
+      </div>
+    );
+  };
+
   if (loading) {
     return (
       <div className="selected-listing">
@@ -253,6 +372,16 @@ export default function SelectedListing() {
 
   return (
     <div className="selected-listing">
+      <style>{`
+        .c-icon {
+          --star-active: #FFD401;
+          --star-inactive: #6c6962;
+          fill: var(--star-inactive);
+        }
+        .c-icon.active {
+          fill: var(--star-active);
+        }
+      `}</style>
       <h1>{title}</h1>
       <p>Address: {address}</p>
       <p>Type: {propertyType || 'Not specified'}</p>
@@ -278,9 +407,9 @@ export default function SelectedListing() {
         <h2>Reviews</h2>
         {reviews.length === 0 && <p>No reviews yet.</p>}
         {reviews.map(review => (
-          <div key={review.id || `${review.comment}-${review.rating}`} className="review-item">
+          <div key={review.id || `${review.text || review.comment}-${review.rating}`} className="review-item">
             <p><strong>Rating:</strong> {review.rating || 'N/A'}</p>
-            <p><strong>Comment:</strong> {review.comment || 'No comment provided'}</p>
+            <p><strong>Comment:</strong> {review.text || review.comment || 'No comment provided'}</p>
           </div>
         ))}
       </div>
@@ -339,6 +468,61 @@ export default function SelectedListing() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {isLoggedIn && userBookings.some(booking => booking.status === 'accepted' || booking.status === 'pending') && (
+        <button onClick={openReviewModal}>Review</button>
+      )}
+
+      {showReviewModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            padding: '20px',
+            borderRadius: '8px',
+            maxWidth: '500px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflow: 'auto'
+          }}>
+            <h2>Leave a Review</h2>
+            {reviewError && <div style={{ color: 'red', marginBottom: '10px' }}>{reviewError}</div>}
+            <form onSubmit={handleReviewSubmit}>
+              <label style={{ display: 'block', marginBottom: '15px' }}>
+                <div style={{ marginBottom: '10px' }}>Rating:</div>
+                {renderStarRatingSelector()}
+              </label>
+              <label style={{ display: 'block', marginBottom: '15px' }}>
+                Comment:
+                <textarea
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  style={{ display: 'block', width: '100%', minHeight: '100px', marginTop: '5px', padding: '5px' }}
+                  placeholder="Write your review here..."
+                />
+              </label>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="submit" style={{ padding: '8px 15px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+                  Submit Review
+                </button>
+                <button type="button" onClick={closeReviewModal} style={{ padding: '8px 15px', backgroundColor: '#6c757d', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
