@@ -105,10 +105,31 @@ export default function AllListings() {
       });
   };
 
+  const calculateRating = (reviews) => {
+    if (!reviews || reviews.length === 0) return 0;
+    const sum = reviews.reduce((acc, review) => acc + (review.rating || 0), 0);
+    return sum / reviews.length;
+  };
+
   const applyFilters = () => {
     let filtered = [...data.listings];
 
-    // build our filter, since im working solo I only need to focus on 1 filter at a time
+    // Apply text search (always active if searchText is provided)
+    if (searchText.trim()) {
+      const searchWords = searchText.trim().toLowerCase().split(/\s+/);
+      filtered = filtered.filter(listing => {
+        const title = (listing.title || '').toLowerCase();
+        const address = listing.address || {};
+        const city = (typeof address === 'string' ? '' : address.city || '').toLowerCase();
+        const addressStr = typeof address === 'string' ? address.toLowerCase() : '';
+        
+        return searchWords.every(word => 
+          title.includes(word) || city.includes(word) || addressStr.includes(word)
+        );
+      });
+    }
+
+    // Determine which filter is active (only one at a time)
     let currentFilter = '';
     if (minBeds || maxBeds) {
       currentFilter = 'bedrooms';
@@ -120,22 +141,64 @@ export default function AllListings() {
       currentFilter = 'rating';
     }
 
-    if (currentFilter === 'price') {
-      // If mininum/maximum price exists, parseFloat, if not, sset to 0/infinity to ensure theres always a number
+    // Apply the active filter
+    if (currentFilter === 'bedrooms') {
+      const min = minBeds ? parseInt(minBeds) : 0;
+      const max = maxBeds ? parseInt(maxBeds) : Infinity;
+      filtered = filtered.filter(listing => {
+        const beds = listing.metadata?.beds || 0;
+        return beds >= min && beds <= max;
+      });
+    } else if (currentFilter === 'dates') {
+      if (startDate && endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        filtered = filtered.filter(listing => {
+          const availability = listing.availability || [];
+          // Check if any availability range covers the entire requested date range
+          return availability.some(range => {
+            const rangeStart = new Date(range.from);
+            const rangeEnd = new Date(range.to);
+            return rangeStart <= start && rangeEnd >= end;
+          });
+        });
+      }
+    } else if (currentFilter === 'price') {
       const min = minPrice ? parseFloat(minPrice) : 0;
       const max = maxPrice ? parseFloat(maxPrice) : Infinity;
       filtered = filtered.filter(listing => {
         const price = parseFloat(listing.price) || 0;
         return price >= min && price <= max;
       });
+    } else if (currentFilter === 'rating') {
+      // Rating is a sort, not a filter - handled below
     }
+
+    // Apply rating sorting if specified
+    if (ratingOrder) {
+      filtered.sort((a, b) => {
+        const ratingA = calculateRating(a.reviews || []);
+        const ratingB = calculateRating(b.reviews || []);
+        if (ratingOrder === 'desc') {
+          return ratingB - ratingA;
+        } else {
+          return ratingA - ratingB;
+        }
+      });
+    }
+
+    setFilteredListings(filtered);
+    setActiveFilter(currentFilter);
   };
 
   return (
     <div>
       <h1>All Listings</h1>
       <div className="search-section">
-        <form onSubmit={(e) => { e.preventDefault(); }}>
+        <form onSubmit={(e) => { 
+          e.preventDefault(); 
+          applyFilters();
+        }}>
           <label>
             Search (Title or City)
             <input
@@ -223,14 +286,23 @@ export default function AllListings() {
       </div>
       {!loading && !error && data && (
         <div>
-          {data.listings.map((listing) => (
-            <div key={listing.id} className="hosted-listing">
-              <h3>{listing.title}</h3>
-              <img src={listing.thumbnail} alt="Listing Thumbnail"/>
-              <p>Total Reviews: {listing.reviews.length}</p>
-              <p>Price (per night): {listing.price}</p>
-            </div>
-          ))}
+          {(activeFilter || searchText.trim()) 
+            ? filteredListings.map((listing) => (
+                <div key={listing.id} className="hosted-listing">
+                  <h3>{listing.title}</h3>
+                  <img src={listing.thumbnail} alt="Listing Thumbnail"/>
+                  <p>Total Reviews: {listing.reviews?.length || 0}</p>
+                  <p>Price (per night): {listing.price}</p>
+                </div>
+              ))
+            : data.listings.map((listing) => (
+                <div key={listing.id} className="hosted-listing">
+                  <h3>{listing.title}</h3>
+                  <img src={listing.thumbnail} alt="Listing Thumbnail"/>
+                  <p>Total Reviews: {listing.reviews?.length || 0}</p>
+                  <p>Price (per night): {listing.price}</p>
+                </div>
+              ))}
         </div>
       )}
     </div>
