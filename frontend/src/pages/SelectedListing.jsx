@@ -1,10 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import configData from '../config.json';
+
+const calculateAverageRating = (listingReviews) => {
+  if (!listingReviews || listingReviews.length === 0) {
+    return 0;
+  }
+  const sum = listingReviews.reduce((acc, review) => acc + (review.rating || 0), 0);
+  return sum / listingReviews.length;
+};
 
 export default function SelectedListing() {
   const backendUrl = configData.backendUrl;
   const { listingId } = useParams();
+  const { token } = useAuth();
   const [title, setTitle] = useState('');
   const [address, setAddress] = useState('');
   // If user used date range set state to true, then display price per stay
@@ -21,6 +31,7 @@ export default function SelectedListing() {
   const [loading, setLoading] = useState(true);
   const [amenities, setAmenities] = useState('');
   const [error, setError] = useState(null);
+  const [userBookings, setUserBookings] = useState([]);
 
   const location = useLocation();
   const { state } = location;
@@ -55,6 +66,7 @@ export default function SelectedListing() {
         setPropertyImages(listing.metadata?.propertyImages || []);
         setPropertyType(listing.metadata?.propertyType || '');
         setReviews(listing.reviews || []);
+        setReviewRating(calculateAverageRating(listing.reviews || []));
         setNumBeds(listing.metadata?.beds ?? '');
         setNumBedrooms(listing.metadata?.bedrooms ?? '');
         setBathrooms(listing.metadata?.bathrooms ?? '');
@@ -73,15 +85,130 @@ export default function SelectedListing() {
       });
   }, [backendUrl, listingId, state]);
 
+  useEffect(() => {
+    if (!token || !listingId) {
+      setUserBookings([]);
+      return;
+    }
+
+    fetch(`${backendUrl}/bookings`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to retrieve bookings');
+          }
+          return data;
+        });
+      })
+      .then(data => {
+        const bookings = (data.bookings || []).filter(
+          booking => String(booking.listingId) === String(listingId),
+        );
+        setUserBookings(bookings);
+      })
+      .catch(fetchError => {
+        console.error(fetchError);
+      });
+  }, [backendUrl, listingId, token]);
+
+  useEffect(() => {
+    if (!state?.startDate || !state?.endDate) {
+      setDateRange(false);
+      setPricePerStay('');
+      return;
+    }
+
+    setDateRange(true);
+    if (!pricePerNight) {
+      setPricePerStay('');
+      return;
+    }
+
+    const start = new Date(state.startDate);
+    const end = new Date(state.endDate);
+    if (Number.isNaN(start) || Number.isNaN(end)) {
+      setPricePerStay('');
+      return;
+    }
+
+    const millisecondsPerDay = 1000 * 60 * 60 * 24;
+    const nights = Math.max(1, Math.round((end - start) / millisecondsPerDay));
+    const total = nights * Number(pricePerNight);
+    setPricePerStay(total.toFixed(2));
+  }, [state, pricePerNight]);
+
+  if (loading) {
+    return (
+      <div className="selected-listing">
+        <p>Loading listing...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="selected-listing">
+        <p>Error: {error}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="selected-listing">
-      <h1>Listing Details</h1>
-      {error && <div className="error-message">{error}</div>}
       <h1>{title}</h1>
       <p>Address: {address}</p>
+      <p>Type: {propertyType || 'Not specified'}</p>
       <p>Amenities: {Array.isArray(amenities) ? amenities.join(', ') : (amenities || 'None listed')}</p>
+      <p>Beds: {numBeds || 'N/A'}</p>
+      <p>Bedrooms: {numBedrooms || 'N/A'}</p>
+      <p>Bathrooms: {bathrooms || 'N/A'}</p>
+      <p>
+        Average Rating: {reviewRating.toFixed(1)} ({reviews.length} reviews)
+      </p>
       {dateRange && <p>Price per stay: {pricePerStay}</p>}
       {!dateRange && <p>Price per night: {pricePerNight}</p>}
+
+      {propertyImages.length > 0 && (
+        <div className="selected-listing-images">
+          {propertyImages.map((image, index) => (
+            <img key={image || index} src={image} alt={`property-${index}`} />
+          ))}
+        </div>
+      )}
+
+      <div className="selected-listing-reviews">
+        <h2>Reviews</h2>
+        {reviews.length === 0 && <p>No reviews yet.</p>}
+        {reviews.map(review => (
+          <div key={review.id || `${review.comment}-${review.rating}`} className="review-item">
+            <p><strong>Rating:</strong> {review.rating || 'N/A'}</p>
+            <p><strong>Comment:</strong> {review.comment || 'No comment provided'}</p>
+          </div>
+        ))}
+      </div>
+
+      {token && (
+        <div className="selected-listing-bookings">
+          <h2>Your bookings for this listing</h2>
+          {userBookings.length === 0 && <p>No bookings made yet.</p>}
+          {userBookings.map(booking => (
+            <div key={booking.id} className="booking-status">
+              <p>Booking ID: {booking.id}</p>
+              <p>Status: {booking.status}</p>
+              <p>
+                Date range: {booking.dateRange?.start || booking.dateRange?.from || 'N/A'} - 
+                {booking.dateRange?.end || booking.dateRange?.to || 'N/A'}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
