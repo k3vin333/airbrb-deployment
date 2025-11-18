@@ -32,6 +32,10 @@ export default function SelectedListing() {
   const [amenities, setAmenities] = useState('');
   const [error, setError] = useState(null);
   const [userBookings, setUserBookings] = useState([]);
+  const [bookingStartDate, setBookingStartDate] = useState('');
+  const [bookingEndDate, setBookingEndDate] = useState('');
+  const [bookingError, setBookingError] = useState('');
+  const [bookingSuccess, setBookingSuccess] = useState('');
 
   const location = useLocation();
   const { state } = location;
@@ -143,6 +147,96 @@ export default function SelectedListing() {
     setPricePerStay(total.toFixed(2));
   }, [state, pricePerNight]);
 
+  const handleBookingSubmit = (e) => {
+    e.preventDefault();
+    setBookingError('');
+    setBookingSuccess('');
+
+    if (!bookingStartDate || !bookingEndDate) {
+      setBookingError('Please select both start and end dates');
+      return;
+    }
+
+    const start = new Date(bookingStartDate);
+    const end = new Date(bookingEndDate);
+
+    if (Number.isNaN(start) || Number.isNaN(end)) {
+      setBookingError('Invalid date format');
+      return;
+    }
+
+    if (end <= start) {
+      setBookingError('End date must be after start date');
+      return;
+    }
+
+    const millisecondsPerDay = 1000 * 60 * 60 * 24;
+    const nights = Math.max(1, Math.round((end - start) / millisecondsPerDay));
+    const totalPrice = nights * Number(pricePerNight);
+
+    fetch(`${backendUrl}/bookings/new/${listingId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        dateRange: {
+          from: bookingStartDate,
+          to: bookingEndDate,
+        },
+        totalPrice: totalPrice,
+      }),
+    })
+      .then(response => {
+        return response.json().then(data => {
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to create booking');
+          }
+          return data;
+        });
+      })
+      .then(() => {
+        setBookingSuccess('Booking created successfully!');
+        setBookingStartDate('');
+        setBookingEndDate('');
+        
+        // Refresh bookings list
+        fetch(`${backendUrl}/bookings`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then(response => {
+            return response.json().then(data => {
+              if (!response.ok) {
+                throw new Error(data.error || 'Failed to retrieve bookings');
+              }
+              return data;
+            });
+          })
+          .then(data => {
+            const bookings = (data.bookings || []).filter(
+              booking => String(booking.listingId) === String(listingId),
+            );
+            setUserBookings(bookings);
+          })
+          .catch(() => {
+            // Silently fail - bookings will refresh on next page load
+          });
+
+        // Hide success message after 5 seconds
+        setTimeout(() => {
+          setBookingSuccess('');
+        }, 5000);
+      })
+      .catch(fetchError => {
+        setBookingError(fetchError.message || 'Failed to create booking');
+      });
+  };
+
   if (loading) {
     return (
       <div className="selected-listing">
@@ -209,7 +303,34 @@ export default function SelectedListing() {
           ))}
         </div>
       )}
-      {isLoggedIn && <button>Book</button>}
+      {isLoggedIn && (
+        <div className="booking-form">
+          <h2>Make a Booking</h2>
+          {bookingError && <div className="error-message">{bookingError}</div>}
+          {bookingSuccess && <div className="success-message">{bookingSuccess}</div>}
+          <form onSubmit={handleBookingSubmit}>
+            <label>
+              Start Date
+              <input
+                type="date"
+                value={bookingStartDate}
+                onChange={(e) => setBookingStartDate(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              End Date
+              <input
+                type="date"
+                value={bookingEndDate}
+                onChange={(e) => setBookingEndDate(e.target.value)}
+                required
+              />
+            </label>
+            <button type="submit">Confirm Booking</button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
