@@ -126,6 +126,67 @@ export default function HostedListingBookings() {
 
   const pendingBookings = bookings.filter(booking => booking.status === 'pending');
   const nonPendingBookings = bookings.filter(booking => booking.status !== 'pending');
+  const acceptedBookings = bookings.filter(booking => booking.status === 'accepted');
+
+  const getPublishedDays = () => {
+    if (!listing) {
+      return 0;
+    }
+    const publishedDate = listing.postedOn || listing.publishedOn || listing.createdAt;
+    if (!publishedDate) {
+      return 0;
+    }
+    const startDate = new Date(publishedDate);
+    if (Number.isNaN(startDate.getTime())) {
+      return 0;
+    }
+    const now = new Date();
+    const millisecondsPerDay = 1000 * 60 * 60 * 24;
+    const difference = now.getTime() - startDate.getTime();
+    if (difference < 0) {
+      return 0;
+    }
+    return Math.floor(difference / millisecondsPerDay);
+  };
+
+  const getCurrentYearStats = () => {
+    const currentYear = new Date().getFullYear();
+    let totalDays = 0;
+    let totalProfit = 0;
+
+    acceptedBookings.forEach(booking => {
+      if (!booking.dateRange || !booking.dateRange.from || !booking.dateRange.to) {
+        return;
+      }
+      const startDate = new Date(booking.dateRange.from);
+      const endDate = new Date(booking.dateRange.to);
+      if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+        return;
+      }
+
+      const rangeStart = new Date(currentYear, 0, 1);
+      const rangeEnd = new Date(currentYear, 11, 31, 23, 59, 59, 999);
+
+      const effectiveStart = startDate > rangeStart ? startDate : rangeStart;
+      const effectiveEnd = endDate < rangeEnd ? endDate : rangeEnd;
+
+      if (effectiveEnd >= effectiveStart) {
+        const millisecondsPerDay = 1000 * 60 * 60 * 24;
+        const dayCount = Math.ceil((effectiveEnd - effectiveStart) / millisecondsPerDay);
+        totalDays += dayCount;
+        if (typeof booking.totalPrice === 'number') {
+          totalProfit += booking.totalPrice;
+        }
+      }
+    });
+
+    return {
+      totalDays,
+      totalProfit
+    };
+  };
+
+  const { totalDays, totalProfit } = getCurrentYearStats();
 
   return (
     <div>
@@ -141,11 +202,17 @@ export default function HostedListingBookings() {
         <div>
           <h2>{listing.title}</h2>
           <p>Published: {listing.postedOn || listing.publishedOn || 'This listing is not published yet'}</p>
+          <p>Days online: {getPublishedDays()}</p>
         </div>
       )}
       {!loading && !error && isOwner && bookings.length > 0 && (
         <div>
           {actionError && <p style={{ color: 'red' }}>{actionError}</p>}
+          <section>
+            <h3>This Year&apos;s Stats</h3>
+            <p>Total days booked: {totalDays}</p>
+            <p>Total profit: ${totalProfit.toFixed(2)}</p>
+          </section>
 
           <section>
             <h3>Pending Booking Requests</h3>
