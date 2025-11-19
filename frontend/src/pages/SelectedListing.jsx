@@ -14,7 +14,7 @@ const calculateAverageRating = (listingReviews) => {
 export default function SelectedListing() {
   const backendUrl = configData.backendUrl;
   const { listingId } = useParams();
-  const { token, isLoggedIn } = useAuth();
+  const { token, isLoggedIn, email } = useAuth();
   const [title, setTitle] = useState('');
   const [address, setAddress] = useState('');
   // If user used date range set state to true, then display price per stay
@@ -95,7 +95,7 @@ export default function SelectedListing() {
   }, [backendUrl, listingId, state]);
 
   useEffect(() => {
-    if (!token || !listingId) {
+    if (!token || !listingId || !email) {
       setUserBookings([]);
       return;
     }
@@ -117,14 +117,14 @@ export default function SelectedListing() {
       })
       .then(data => {
         const bookings = (data.bookings || []).filter(
-          booking => String(booking.listingId) === String(listingId),
+          booking => String(booking.listingId) === String(listingId) && booking.owner === email,
         );
         setUserBookings(bookings);
       })
       .catch(fetchError => {
         console.error(fetchError);
       });
-  }, [backendUrl, listingId, token]);
+  }, [backendUrl, listingId, token, email]);
 
   useEffect(() => {
     if (!state?.startDate || !state?.endDate) {
@@ -224,7 +224,7 @@ export default function SelectedListing() {
           })
           .then(data => {
             const bookings = (data.bookings || []).filter(
-              booking => String(booking.listingId) === String(listingId),
+              booking => String(booking.listingId) === String(listingId) && booking.owner === email,
             );
             setUserBookings(bookings);
           })
