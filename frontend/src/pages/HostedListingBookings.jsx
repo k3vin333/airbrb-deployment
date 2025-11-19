@@ -12,76 +12,120 @@ export default function HostedListingBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isOwner, setIsOwner] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const backendUrl = configData.backendUrl;
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        setListing(null);
-        setBookings([]);
-        setIsOwner(false);
+  const fetchBookingsData = async () => {
+    const bookingsResponse = await fetch(`${backendUrl}/bookings`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    const bookingsData = await bookingsResponse.json();
+    if (!bookingsResponse.ok) {
+      throw new Error(bookingsData.error || 'Failed to fetch bookings');
+    }
+    return bookingsData.bookings || [];
+  };
 
-        const listingResponse = await fetch(`${backendUrl}/listings/${listingId}`, {
-          method: 'GET',
-          headers: { 
-            'Content-Type': 'application/json' 
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      setActionError('');
+      setListing(null);
+      setBookings([]);
+      setIsOwner(false);
+
+      const listingResponse = await fetch(`${backendUrl}/listings/${listingId}`, {
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json' 
         },
-        });
-        const listingData = await listingResponse.json();
-        if (!listingResponse.ok) {
-          throw new Error(listingData.error || 'Failed to fetch listing details');
-        }
+      });
 
-        if (!listingData.listing || listingData.listing.owner !== email) {
-          throw new Error('You are not authorised to view bookings for this listing.');
-        }
-
-        const bookingsResponse = await fetch(`${backendUrl}/bookings`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        const bookingsData = await bookingsResponse.json();
-        if (!bookingsResponse.ok) {
-          throw new Error(bookingsData.error || 'Failed to fetch bookings');
-        }
-
-        if (isMounted) {
-          setListing(listingData.listing);
-          const filteredBookings = (bookingsData.bookings || []).filter(
-            (booking) => String(booking.listingId) === String(listingId)
-          );
-          setBookings(filteredBookings);
-          setIsOwner(true);
-          setLoading(false);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err.message || 'Unexpected error');
-          setLoading(false);
-        }
+      const listingData = await listingResponse.json();
+      if (!listingResponse.ok) {
+        throw new Error(listingData.error || 'Failed to fetch listing details');
       }
-    };
 
-    if (listingId && token) {
-      fetchData();
+      if (!listingData.listing || listingData.listing.owner !== email) {
+        throw new Error('You are not authorised to view bookings for this listing.');
+      }
+
+      const bookingsList = await fetchBookingsData();
+
+      setListing(listingData.listing);
+      const filteredBookings = bookingsList.filter(
+        (booking) => String(booking.listingId) === String(listingId)
+      );
+      setBookings(filteredBookings);
+      setIsOwner(true);
+      setLoading(false);
+    } catch (err) {
+      setError(err.message || 'Unexpected error');
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (listingId && token && email) {
+      loadData();
     } else {
       setListing(null);
       setBookings([]);
       setIsOwner(false);
       setLoading(false);
     }
+  }, [backendUrl, listingId, token, email]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [backendUrl, listingId, token]);
+  const refreshBookings = async () => {
+    try {
+      const bookingsList = await fetchBookingsData();
+      const filteredBookings = bookingsList.filter(
+        (booking) => String(booking.listingId) === String(listingId)
+      );
+      setBookings(filteredBookings);
+    } catch (err) {
+      setActionError(err.message || 'Failed to refresh bookings');
+    }
+  };
+
+  const updateBookingStatus = async (bookingId, action) => {
+    if (!bookingId) {
+        return;
+    }
+
+    try {
+      setIsUpdating(true);
+      setActionError('');
+
+      const response = await fetch(`${backendUrl}/bookings/${action}/${bookingId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || `Failed to ${action} booking`);
+      }
+
+      await refreshBookings();
+    } catch (err) {
+      setActionError(err.message || `Unable to ${action} booking`);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const pendingBookings = bookings.filter(booking => booking.status === 'pending');
+  const nonPendingBookings = bookings.filter(booking => booking.status !== 'pending');
 
   return (
     <div>
@@ -101,14 +145,57 @@ export default function HostedListingBookings() {
       )}
       {!loading && !error && isOwner && bookings.length > 0 && (
         <div>
-          <h3>Bookings</h3>
-          <ul>
-            {bookings.map((booking) => (
-              <li key={booking.id}>
-                Booking #{booking.id} - Status: {booking.status}
-              </li>
-            ))}
-          </ul>
+          {actionError && <p style={{ color: 'red' }}>{actionError}</p>}
+
+          <section>
+            <h3>Pending Booking Requests</h3>
+            {pendingBookings.length === 0 ? (
+              <p>No pending requests.</p>
+            ) : (
+              <ul>
+                {pendingBookings.map((booking) => (
+                  <li key={booking.id} style={{ marginBottom: '10px' }}>
+                    <div>Booking #{booking.id}</div>
+                    <div>Status: {booking.status}</div>
+                    <div>Date range: {booking.dateRange?.from} - {booking.dateRange?.to}</div>
+                    <div>Total price: ${booking.totalPrice}</div>
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
+                      <button
+                        onClick={() => updateBookingStatus(booking.id, 'accept')}
+                        disabled={isUpdating}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        onClick={() => updateBookingStatus(booking.id, 'decline')}
+                        disabled={isUpdating}
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section>
+            <h3>Booking History</h3>
+            {nonPendingBookings.length === 0 ? (
+              <p>No booking history yet.</p>
+            ) : (
+              <ul>
+                {nonPendingBookings.map((booking) => (
+                  <li key={booking.id} style={{ marginBottom: '10px' }}>
+                    <div>Booking #{booking.id}</div>
+                    <div>Status: {booking.status}</div>
+                    <div>Date range: {booking.dateRange?.from} - {booking.dateRange?.to}</div>
+                    <div>Total price: ${booking.totalPrice}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
     </div>
