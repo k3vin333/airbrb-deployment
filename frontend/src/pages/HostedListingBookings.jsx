@@ -97,7 +97,7 @@ export default function HostedListingBookings() {
 
   const updateBookingStatus = async (bookingId, action) => {
     if (!bookingId) {
-        return;
+      return;
     }
 
     try {
