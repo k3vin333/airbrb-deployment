@@ -9,6 +9,7 @@ import AllListings from './pages/AllListings';
 import CreateHostedListing from './components/CreateHostedListing';
 import EditHostedListing from './components/EditHostedListing';
 import SelectedListing from './pages/SelectedListing'
+import HostedListingBookings from './pages/HostedListingBookings';
 
 export default function App() {
   /*
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/hosted-listings" element={<HostedListings />}> </Route>
           <Route path="/hosted-listings/create" element={<CreateHostedListing />}> </Route>
           <Route path="/hosted-listings/:listingId/edit" element={<EditHostedListing />}> </Route>
+          <Route path="/hosted-listings/:listingId/bookings" element={<HostedListingBookings />}> </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>

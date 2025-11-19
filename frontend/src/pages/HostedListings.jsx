@@ -147,6 +147,10 @@ export default function HostedListings() {
     navigate(`/hosted-listings/${listingId}/edit`);
   }
 
+  const viewBookings = (listingId) => {
+    navigate(`/hosted-listings/${listingId}/bookings`);
+  }
+
   const createListing = () => {
     navigate(`/hosted-listings/create`);
   }
@@ -358,6 +362,7 @@ export default function HostedListings() {
               <p>Bathrooms: {listing.metadata?.bathrooms || 'N/A'}</p>
               {listing.published && <p>Published</p>}
               <button onClick={() => editListing(listing.id)}>Edit Listing</button>
+              <button onClick={() => viewBookings(listing.id)}>View Bookings</button>
               <button onClick={() => deleteListing(listing.id)}>Delete Listing</button>
               {!listing.published && (
                 <button onClick={() => openPublishModal(listing.id)}>Publish Listing</button>
