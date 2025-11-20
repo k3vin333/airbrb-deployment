@@ -1,3 +1,10 @@
+body {
+  margin: 0;
+  font-family: 'Inter'; font-size: 16px;
+  background-color: #fafafa;
+  color: #1f2933;
+}
+
 .all-listings-page {
   padding: 16px;
 }
@@ -11,9 +18,9 @@
 }
 
 .all-listings-search form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .all-listings-search label {
@@ -35,7 +42,9 @@
   background-color: #0077ff;
   color: #fff;
   cursor: pointer;
-  border: none;
+  border: 1px solid #ccc;
+  width: 100%;
+  grid-column: 1 / -1;
 }
 
 .all-listings-search button:hover {
@@ -51,8 +60,8 @@
     padding: 12px;
   }
 
-  .all-listings-search button {
-    width: 100%;
+  .all-listings-search form {
+    grid-template-columns: 1fr;
   }
 }
 
