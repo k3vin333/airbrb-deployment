@@ -158,20 +158,11 @@ body {
 
 @media (max-width: 640px) {
   .nav {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
   }
 
   .nav ul {
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 8px;
-  }
-
-  .nav a,
-  .nav button {
-    width: 100%;
-    text-align: center;
+    flex-wrap: nowrap;
   }
 }
 
