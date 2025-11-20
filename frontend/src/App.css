@@ -120,14 +120,14 @@ body {
 }
 
 .auth-page {
-  height: calc(100vh - 72px);
+  min-height: calc(100vh - 72px);
   width: 100%;
   padding: 32px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: #ffffff;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .auth-card {
