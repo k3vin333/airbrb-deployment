@@ -1,7 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import AllListings from '../pages/AllListings';
+
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ token: null, email: null })
@@ -24,6 +33,7 @@ const detailedListings = {
 
 describe('Listing card', () => {
   beforeEach(() => {
+    mockNavigate.mockClear();
     vi.spyOn(global, 'fetch').mockImplementation((url) => {
       if (url.endsWith('/listings')) {
         return Promise.resolve({
@@ -34,7 +44,7 @@ describe('Listing card', () => {
       const id = url.split('/').pop();
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ listing: detailedListings[id] })
+        json: () => Promise.resolve({ listing: detailedListings[Number(id)] || detailedListings[id] })
       });
     });
   });
@@ -50,14 +60,18 @@ describe('Listing card', () => {
       </BrowserRouter>
     );
 
-    const card = await screen.findByText('Sample Listing');
-    expect(card).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Test Listing')).toBeInTheDocument();
+    });
 
     const image = container.querySelector('.listing-card img');
     expect(image).toHaveAttribute('src', 'test.png');
 
-    fireEvent.click(card);
+    const card = container.querySelector('.listing-card');
     expect(card).toBeInTheDocument();
+
+    fireEvent.click(card);
+    expect(mockNavigate).toHaveBeenCalledWith('/listings/1', { state: { startDate: '', endDate: '' } });
   });
 });
 

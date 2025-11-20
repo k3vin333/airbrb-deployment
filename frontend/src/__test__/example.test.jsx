@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from "vitest";
 import App from "../App";
 
@@ -9,16 +9,15 @@ describe("example test", () => {
 });
 
 describe("app test", () => {
-  it("captures the button and clicks it", async () => {
+  it("shows the landing heading and search form", () => {
     render(<App />);
-    const button = screen.getByText("count is 0");
-    expect(button).toBeInTheDocument();
-    await fireEvent.click(button);  // You will find await useful when you trigger events
-    expect(button).toHaveTextContent("count is 1");
+    expect(screen.getByText('All Listings')).toBeInTheDocument();
+    expect(screen.getByText('Search Listings')).toBeInTheDocument();
   });
 
-  it("captures the logos and renders them", () => {
+  it("has login and register links in the navbar", () => {
     render(<App />);
-    expect(screen.getByText('Vite + React')).toBeInTheDocument();
+    expect(screen.getByText('Login')).toBeInTheDocument();
+    expect(screen.getByText('Register')).toBeInTheDocument();
   });
 });
