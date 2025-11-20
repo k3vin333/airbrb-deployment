@@ -100,7 +100,7 @@ body {
 }
 
 .all-listings-search button {
-  background-color: #111827;
+  background-color: #000000;
   color: #ffffff;
   border: none;
   width: 100%;
@@ -109,7 +109,7 @@ body {
 }
 
 .all-listings-search button:hover {
-  background-color: #1f2933;
+    background-color: #1a1a1a;
 }
 
 .auth-page {
@@ -222,6 +222,65 @@ body {
   font-size: 14px;
   color: #4b5563;
 }
+
+.selected-listing {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.selected-listing h1 {
+  margin-bottom: 8px;
+}
+
+.selected-listing p {
+  margin: 0;
+}
+
+.selected-listing-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.selected-listing-images img {
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.selected-listing-reviews,
+.selected-listing-bookings,
+.booking-form {
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background-color: #f9fafb;
+}
+
+.review-item,
+.booking-status {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 8px 0;
+}
+
+.review-item:last-child,
+.booking-status:last-child {
+  border-bottom: none;
+}
+
+.user-bookings-summary {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
 
 @media (max-width: 480px) {
   .all-listings-page {
