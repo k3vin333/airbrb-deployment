@@ -51,6 +51,47 @@ body {
   background-color: #005fcc;
 }
 
+.all-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.listing-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.listing-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.listing-card__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.listing-card__body h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.listing-card__body p {
+  margin: 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
 @media (max-width: 480px) {
   .all-listings-page {
     padding: 12px;
@@ -62,6 +103,10 @@ body {
 
   .all-listings-search form {
     grid-template-columns: 1fr;
+  }
+
+  .listing-card img {
+    height: 160px;
   }
 }
 

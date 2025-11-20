@@ -313,12 +313,12 @@ export default function AllListings() {
         </form>
       </div>
       {!loading && !error && data && (
-        <div>
+        <div className="all-listings-grid">
           {(activeFilter || searchText.trim())
             ? filteredListings.map((listing) => (
               <div
                 key={listing.id}
-                className="hosted-listing"
+                className="listing-card"
                 onClick={() => {
                   if (listing.id) {
                     // Include in the search context the startDate and endDate
@@ -330,16 +330,18 @@ export default function AllListings() {
                   }
                 }}
               >
-                <h3>{listing.title}</h3>
                 <img src={listing.thumbnail} alt="Listing Thumbnail" />
-                <p>Total Reviews: {listing.reviews?.length || 0}</p>
-                <p>Price (per night): {listing.price}</p>
+                <div className="listing-card__body">
+                  <h3>{listing.title}</h3>
+                  <p>Total Reviews: {listing.reviews?.length || 0}</p>
+                  <p>Price (per night): {listing.price}</p>
+                </div>
               </div>
             ))
             : data.listings.map((listing) => (
               <div
                 key={listing.id}
-                className="hosted-listing"
+                className="listing-card"
                 onClick={() => {
                   if (listing.id) {
                     navigate(`/listings/${listing.id}`, {
@@ -350,10 +352,12 @@ export default function AllListings() {
                   }
                 }}
               >
-                <h3>{listing.title}</h3>
                 <img src={listing.thumbnail} alt="Listing Thumbnail" />
-                <p>Total Reviews: {listing.reviews?.length || 0}</p>
-                <p>Price (per night): {listing.price}</p>
+                <div className="listing-card__body">
+                  <h3>{listing.title}</h3>
+                  <p>Total Reviews: {listing.reviews?.length || 0}</p>
+                  <p>Price (per night): {listing.price}</p>
+                </div>
               </div>
             ))}
         </div>
