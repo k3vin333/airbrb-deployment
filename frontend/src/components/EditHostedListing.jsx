@@ -109,94 +109,94 @@ export default function EditHostedListing() {
         {error && <div className="error-message">{error}</div>}
         <div className="auth-form">
           <form onSubmit={editListingSubmit}>
-        <label>
-          Title
-          <input
-            type="text"
-            name="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required />
-        </label>
-        <label>
-          Address
-          <input
-            type="text"
-            name="Address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            required />
-        </label>
-        <label>
-          Price (per night)
-          <input
-            type="number"
-            name="Price"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            min="0"
-            step="0.01"
-            required />
-        </label>
-        <label>
-          Thumbnail (image URL or base64)
-          <input
-            type="text"
-            name="Thumbnail"
-            value={thumbnail}
-            onChange={(e) => setThumbnail(e.target.value)}
-            placeholder="Leave empty to use default image" />
-        </label>
-        <label>
-          Property Type
-          <input
-            type="text"
-            name="PropertyType"
-            value={propertyType}
-            onChange={(e) => setPropertyType(e.target.value)}
-            placeholder="House, Apartment, Villa..."
-            required />
-        </label>
-        <label>
-          Number of Bathrooms
-          <input
-            type="number"
-            name="Bathrooms"
-            value={bathrooms}
-            onChange={(e) => setBathrooms(e.target.value)}
-            min="0"
-            required />
-        </label>
-        <label>
-          Number of Beds
-          <input
-            type="number"
-            name="Beds"
-            value={beds}
-            onChange={(e) => setBeds(e.target.value)}
-            min="0"
-            required />
-        </label>
-        <label>
-          Amenities (comma-separated)
-          <input
-            type="text"
-            name="Amenities"
-            value={amenities}
-            onChange={(e) => setAmenities(e.target.value)}
-            placeholder="WiFi, Pool, Sauna..." />
-        </label>
-        <label>
-          Property Images
-          <input
-            type="text"
-            name="Property Images (comma-seperated)"
-            value={propertyImages}
-            onChange={(e) => setPropertyImages(e.target.value)}
-            placeholder="Image 1 URL, Image 2 Url, Image 3 Url..." />
-        </label>
-        <button type="submit" className="app-button">Update Listing</button>
-      </form>
+            <label>
+              Title
+              <input
+                type="text"
+                name="Title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required />
+            </label>
+            <label>
+              Address
+              <input
+                type="text"
+                name="Address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required />
+            </label>
+            <label>
+              Price (per night)
+              <input
+                type="number"
+                name="Price"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                min="0"
+                step="0.01"
+                required />
+            </label>
+            <label>
+              Thumbnail (image URL or base64)
+              <input
+                type="text"
+                name="Thumbnail"
+                value={thumbnail}
+                onChange={(e) => setThumbnail(e.target.value)}
+                placeholder="Leave empty to use default image" />
+            </label>
+            <label>
+              Property Type
+              <input
+                type="text"
+                name="PropertyType"
+                value={propertyType}
+                onChange={(e) => setPropertyType(e.target.value)}
+                placeholder="House, Apartment, Villa..."
+                required />
+            </label>
+            <label>
+              Number of Bathrooms
+              <input
+                type="number"
+                name="Bathrooms"
+                value={bathrooms}
+                onChange={(e) => setBathrooms(e.target.value)}
+                min="0"
+                required />
+            </label>
+            <label>
+              Number of Beds
+              <input
+                type="number"
+                name="Beds"
+                value={beds}
+                onChange={(e) => setBeds(e.target.value)}
+                min="0"
+                required />
+            </label>
+            <label>
+              Amenities (comma-separated)
+              <input
+                type="text"
+                name="Amenities"
+                value={amenities}
+                onChange={(e) => setAmenities(e.target.value)}
+                placeholder="WiFi, Pool, Sauna..." />
+            </label>
+            <label>
+              Property Images
+              <input
+                type="text"
+                name="Property Images (comma-seperated)"
+                value={propertyImages}
+                onChange={(e) => setPropertyImages(e.target.value)}
+                placeholder="Image 1 URL, Image 2 Url, Image 3 Url..." />
+            </label>
+            <button type="submit" className="app-button">Update Listing</button>
+          </form>
         </div>
       </div>
     </div>
