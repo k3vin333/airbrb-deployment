@@ -1,0 +1,58 @@
+.all-listings-page {
+  padding: 16px;
+}
+
+.all-listings-search {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.all-listings-search form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.all-listings-search label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.all-listings-search input,
+.all-listings-search select,
+.all-listings-search button {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.all-listings-search button {
+  background-color: #0077ff;
+  color: #fff;
+  cursor: pointer;
+  border: none;
+}
+
+.all-listings-search button:hover {
+  background-color: #005fcc;
+}
+
+@media (max-width: 480px) {
+  .all-listings-page {
+    padding: 12px;
+  }
+
+  .all-listings-search {
+    padding: 12px;
+  }
+
+  .all-listings-search button {
+    width: 100%;
+  }
+}
+

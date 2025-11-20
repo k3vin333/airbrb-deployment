@@ -219,9 +219,10 @@ export default function AllListings() {
   };
 
   return (
-    <div>
+    <div className="all-listings-page">
       <h1>All Listings</h1>
-      <div className="search-section">
+      <div className="all-listings-search">
+        <h2>Search Listings</h2>
         <form onSubmit={(e) => { 
           e.preventDefault(); 
           applyFilters();
