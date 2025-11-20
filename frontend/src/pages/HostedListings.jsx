@@ -326,7 +326,7 @@ export default function HostedListings() {
         }
       `}</style>
       <h1>Hosted Listings</h1>
-      <button onClick={() => createListing()}>Create Listing</button>
+      <button className="app-button create-listing-button" onClick={() => createListing()}>Create Listing</button>
       {loading && <p>Loading...</p>}
       {!loading && error && (
         <h1 className="error-hosted-listings">
@@ -339,37 +339,43 @@ export default function HostedListings() {
         </h1>
       )}
       {!loading && !error && data && (
-        <div>
+        <div className="all-listings-grid">
           {data.map((listing) => (
-            <div key={listing.id} className="hosted-listing">
-              <h1>{listing.title}</h1>
-              <p>Price per night: {listing.price}</p>
-              <img src={listing.thumbnail} alt="Listing Thumbnail"/>
-              <div>
-                {(() => {
-                  const rating = calculateRating(listing.reviews);
-                  return (
-                    <>
-                      {renderStars(rating, listing.id)}
-                      <span style={{ marginLeft: '8px' }}>({rating.toFixed(1)})</span>
-                    </>
-                  );
-                })()}
+            <div key={listing.id} className="listing-card hosted-listing-card">
+              <img src={listing.thumbnail} alt="Listing Thumbnail" />
+              <div className="listing-card-body">
+                <div className="hosted-card-header">
+                  <h3>{listing.title}</h3>
+                  {listing.published && <span className="hosted-card-status">Published</span>}
+                </div>
+                <p>Price per night: {listing.price}</p>
+                <div className="hosted-card-rating">
+                  {(() => {
+                    const rating = calculateRating(listing.reviews);
+                    return (
+                      <>
+                        {renderStars(rating, listing.id)}
+                        <span>({rating.toFixed(1)})</span>
+                      </>
+                    );
+                  })()}
+                </div>
+                <p>Total reviews: {listing.reviews.length}</p>
+                <p>Property type: {listing.metadata?.propertyType || 'N/A'}</p>
+                <p>Beds: {listing.metadata?.beds || 'N/A'}</p>
+                <p>Bathrooms: {listing.metadata?.bathrooms || 'N/A'}</p>
+                <div className="hosted-card-actions">
+                  <button className="app-button" onClick={() => editListing(listing.id)}>Edit</button>
+                  <button className="app-button" onClick={() => viewBookings(listing.id)}>View Bookings</button>
+                  <button className="app-button" onClick={() => deleteListing(listing.id)}>Delete</button>
+                  {!listing.published && (
+                    <button className="app-button" onClick={() => openPublishModal(listing.id)}>Publish</button>
+                  )}
+                  {listing.published && (
+                    <button className="app-button" onClick={() => unpublishListing(listing.id)}>Unpublish</button>
+                  )}
+                </div>
               </div>
-              <p>Total reviews: {listing.reviews.length}</p>
-              <p>Property type: {listing.metadata?.propertyType || 'N/A'}</p>
-              <p>Beds: {listing.metadata?.beds || 'N/A'}</p>
-              <p>Bathrooms: {listing.metadata?.bathrooms || 'N/A'}</p>
-              {listing.published && <p>Published</p>}
-              <button onClick={() => editListing(listing.id)}>Edit Listing</button>
-              <button onClick={() => viewBookings(listing.id)}>View Bookings</button>
-              <button onClick={() => deleteListing(listing.id)}>Delete Listing</button>
-              {!listing.published && (
-                <button onClick={() => openPublishModal(listing.id)}>Publish Listing</button>
-              )}
-              {listing.published && (
-                <button onClick={() => unpublishListing(listing.id)}>Unpublish Listing</button>
-              )}
             </div>
           ))}
         </div>

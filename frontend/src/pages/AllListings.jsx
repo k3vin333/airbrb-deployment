@@ -309,7 +309,7 @@ export default function AllListings() {
             </select>
           </label>
           
-          <button type="submit">Search</button>
+          <button type="submit" className="app-button">Search</button>
         </form>
       </div>
       {!loading && !error && data && (

@@ -70,6 +70,21 @@ body {
   padding: 16px;
 }
 
+.app-button {
+  background-color: #000000;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.app-button:hover {
+  background-color: #1a1a1a;
+}
+
 .all-listings-search {
   background: #fff;
   border: 1px solid #ddd;
@@ -100,16 +115,8 @@ body {
 }
 
 .all-listings-search button {
-  background-color: #000000;
-  color: #ffffff;
-  border: none;
   width: 100%;
   grid-column: 1 / -1;
-  padding: 12px;
-}
-
-.all-listings-search button:hover {
-    background-color: #1a1a1a;
 }
 
 .auth-page {
@@ -223,6 +230,38 @@ body {
   color: #4b5563;
 }
 
+.hosted-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hosted-card-status {
+  font-size: 12px;
+  color: #059669;
+}
+
+.hosted-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.create-listing-button {
+  margin-bottom: 16px;
+}
+
+.hosted-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hosted-card-actions button {
+  flex: 1 1 140px;
+}
+
 .selected-listing {
   max-width: 960px;
   margin: 32px auto;
@@ -273,6 +312,44 @@ body {
 .review-item:last-child,
 .booking-status:last-child {
   border-bottom: none;
+}
+
+.booking-form form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.booking-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.booking-form button {
+  grid-column: 1 / -1;
+}
+
+.booking-form input[type="date"] {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.booking-form button,
+.selected-listing button {
+  background-color: #000000;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 18px 16px;
+  cursor: pointer;
+}
+
+.booking-form button:hover,
+.selected-listing button:hover {
+  background-color: #1a1a1a;
 }
 
 .user-bookings-summary {
