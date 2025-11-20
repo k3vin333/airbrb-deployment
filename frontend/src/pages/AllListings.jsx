@@ -331,7 +331,7 @@ export default function AllListings() {
                 }}
               >
                 <img src={listing.thumbnail} alt="Listing Thumbnail" />
-                <div className="listing-card__body">
+                <div className="listing-card-body">
                   <h3>{listing.title}</h3>
                   <p>Total Reviews: {listing.reviews?.length || 0}</p>
                   <p>Price (per night): {listing.price}</p>
@@ -353,10 +353,10 @@ export default function AllListings() {
                 }}
               >
                 <img src={listing.thumbnail} alt="Listing Thumbnail" />
-                <div className="listing-card__body">
+                <div className="listing-card-body">
                   <h3>{listing.title}</h3>
                   <p>Total Reviews: {listing.reviews?.length || 0}</p>
-                  <p>Price (per night): {listing.price}</p>
+                  <p>Price (per night): {listing.price}$ AUD</p>
                 </div>
               </div>
             ))}
