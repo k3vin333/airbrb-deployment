@@ -47,7 +47,7 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="loginForm">
+    <div className="auth-form">
       {error && <div className="error-message">{error}</div>}
       <form onSubmit={loginFormSubmit}>
         <label>

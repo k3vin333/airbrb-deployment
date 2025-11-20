@@ -5,6 +5,12 @@ body {
   color: #1f2933;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 .nav {
   position: sticky;
   top: 0;
@@ -88,22 +94,92 @@ body {
 .all-listings-search select,
 .all-listings-search button {
   padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
   font-size: 14px;
 }
 
 .all-listings-search button {
-  background-color: #0077ff;
-  color: #fff;
-  cursor: pointer;
-  border: 1px solid #ccc;
+  background-color: #111827;
+  color: #ffffff;
+  border: none;
   width: 100%;
   grid-column: 1 / -1;
+  padding: 12px;
 }
 
 .all-listings-search button:hover {
-  background-color: #005fcc;
+  background-color: #1f2933;
+}
+
+.auth-page {
+  height: calc(100vh - 72px);
+  width: 100%;
+  padding: 32px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08)
+
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.auth-card a {
+  color: #000000;
+}
+
+.auth-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="text"],
+.auth-form input[type="password"] {
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.auth-form input[type="submit"] {
+  background-color: #111827;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.auth-form input[type="submit"]:hover {
+  background-color: #1f2933;
 }
 
 .all-listings-grid {

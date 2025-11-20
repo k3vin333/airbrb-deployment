@@ -60,7 +60,7 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="RegisterForm">
+    <div className="auth-form">
       {error && <div className="error-message">{error}</div>}
       <form onSubmit={registerFormSubmit}>
         <label>
