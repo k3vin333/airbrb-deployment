@@ -101,10 +101,12 @@ export default function EditHostedListing() {
   }
   
   return(
-    <div className="editListingForm">
-      <h1>Edit Listing Details</h1>
-      {error && <div className="error-message">{error}</div>}
-      <form onSubmit={editListingSubmit}>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Edit Listing Details</h1>
+        {error && <div className="error-message">{error}</div>}
+        <div className="auth-form">
+          <form onSubmit={editListingSubmit}>
         <label>
           Title
           <input
@@ -191,8 +193,10 @@ export default function EditHostedListing() {
             onChange={(e) => setPropertyImages(e.target.value)}
             placeholder="Image 1 URL, Image 2 Url, Image 3 Url..." />
         </label>
-        <input type="submit" value="Update Listing" />
+        <button type="submit" className="app-button">Update Listing</button>
       </form>
+        </div>
+      </div>
     </div>
   )
 }

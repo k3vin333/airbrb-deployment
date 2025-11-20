@@ -56,10 +56,12 @@ export default function CreateHostedListing() {
   }
 
   return (
-    <div className="createListingForm">
-      <h1>Enter Listing Details</h1>
-      {error && <div className="error-message">{error}</div>}
-      <form onSubmit={createListingSubmit}>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Enter Listing Details</h1>
+        {error && <div className="error-message">{error}</div>}
+        <div className="auth-form">
+          <form onSubmit={createListingSubmit}>
         <label>
           Title
           <input
@@ -137,8 +139,10 @@ export default function CreateHostedListing() {
             onChange={(e) => setAmenities(e.target.value)}
             placeholder="WiFi, Pool, Sauna..." />
         </label>
-        <input type="submit" value="Create Listing" />
+        <button type="submit" className="app-button">Create Listing</button>
       </form>
+        </div>
+      </div>
     </div>
   );
 }
