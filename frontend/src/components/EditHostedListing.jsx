@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
 import configData from "../config.json"
 
+// Form for editing an existing hosted listing (owner-only)
 export default function EditHostedListing() {
   const { listingId } = useParams();
   const { isLoggedIn, token, email } = useAuth();
@@ -20,6 +21,7 @@ export default function EditHostedListing() {
   const [propertyImages, setPropertyImages] = useState('');
   const [error, setError] = useState('');
 
+  // Guard against unauthenticated access and fill  form with details
   useEffect(() => {
     if (!isLoggedIn && !localStorage.getItem('authToken')) {
       navigate("/login")

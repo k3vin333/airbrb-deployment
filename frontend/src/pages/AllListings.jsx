@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
+// Displays all published listings plus search/filter controls for guests
 export default function AllListings() {
   const backendUrl = configData.backendUrl;
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ export default function AllListings() {
   const [activeFilter, setActiveFilter] = useState('');
   const [filteredListings, setFilteredListings] = useState([]);
   
+  // Fetch all listings + details whenever auth context changes
   useEffect(() => {
     fetch(`${backendUrl}/listings`, {
       method: 'GET',
@@ -117,6 +119,7 @@ export default function AllListings() {
       });
   };
 
+  // Helper used by both the grid and rating sort
   const calculateRating = (reviews) => {
     if (!reviews || reviews.length === 0) return 0;
     const sum = reviews.reduce((acc, review) => acc + (review.rating || 0), 0);

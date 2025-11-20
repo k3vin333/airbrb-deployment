@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+// Form for hosts to create a brand new listing
 export default function CreateHostedListing() {
   const [title, setTitle] = useState('');
   const [address, setAddress] = useState('');
@@ -18,6 +19,7 @@ export default function CreateHostedListing() {
   const navigate = useNavigate();
   const backendUrl = configData.backendUrl;
 
+  // Submit handler builds metadata + POSTs to backend
   const createListingSubmit = (e) => {
     e.preventDefault();
     setError('');
@@ -62,85 +64,85 @@ export default function CreateHostedListing() {
         {error && <div className="error-message">{error}</div>}
         <div className="auth-form">
           <form onSubmit={createListingSubmit}>
-        <label>
-          Title
-          <input
-            type="text"
-            name="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required />
-        </label>
-        <label>
-          Address
-          <input
-            type="text"
-            name="Address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            required />
-        </label>
-        <label>
-          Price (per night)
-          <input
-            type="number"
-            name="Price"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            min="0"
-            step="0.01"
-            required />
-        </label>
-        <label>
-          Thumbnail (image URL or base64)
-          <input
-            type="text"
-            name="Thumbnail"
-            value={thumbnail}
-            onChange={(e) => setThumbnail(e.target.value)}
-            placeholder="Leave empty to use default image" />
-        </label>
-        <label>
-          Property Type
-          <input
-            type="text"
-            name="PropertyType"
-            value={propertyType}
-            onChange={(e) => setPropertyType(e.target.value)}
-            placeholder="House, Apartment, Villa..."
-            required />
-        </label>
-        <label>
-          Number of Bathrooms
-          <input
-            type="number"
-            name="Bathrooms"
-            value={bathrooms}
-            onChange={(e) => setBathrooms(e.target.value)}
-            min="0"
-            required />
-        </label>
-        <label>
-          Number of Beds
-          <input
-            type="number"
-            name="Beds"
-            value={beds}
-            onChange={(e) => setBeds(e.target.value)}
-            min="0"
-            required />
-        </label>
-        <label>
-          Amenities (comma-separated)
-          <input
-            type="text"
-            name="Amenities"
-            value={amenities}
-            onChange={(e) => setAmenities(e.target.value)}
-            placeholder="WiFi, Pool, Sauna..." />
-        </label>
-        <button type="submit" className="app-button">Create Listing</button>
-      </form>
+            <label>
+              Title
+              <input
+                type="text"
+                name="Title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required />
+            </label>
+            <label>
+              Address
+              <input
+                type="text"
+                name="Address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required />
+            </label>
+            <label>
+              Price (per night)
+              <input
+                type="number"
+                name="Price"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                min="0"
+                step="0.01"
+                required />
+            </label>
+            <label>
+              Thumbnail (image URL or base64)
+              <input
+                type="text"
+                name="Thumbnail"
+                value={thumbnail}
+                onChange={(e) => setThumbnail(e.target.value)}
+                placeholder="Leave empty to use default image" />
+            </label>
+            <label>
+              Property Type
+              <input
+                type="text"
+                name="PropertyType"
+                value={propertyType}
+                onChange={(e) => setPropertyType(e.target.value)}
+                placeholder="House, Apartment, Villa..."
+                required />
+            </label>
+            <label>
+              Number of Bathrooms
+              <input
+                type="number"
+                name="Bathrooms"
+                value={bathrooms}
+                onChange={(e) => setBathrooms(e.target.value)}
+                min="0"
+                required />
+            </label>
+            <label>
+              Number of Beds
+              <input
+                type="number"
+                name="Beds"
+                value={beds}
+                onChange={(e) => setBeds(e.target.value)}
+                min="0"
+                required />
+            </label>
+            <label>
+              Amenities (comma-separated)
+              <input
+                type="text"
+                name="Amenities"
+                value={amenities}
+                onChange={(e) => setAmenities(e.target.value)}
+                placeholder="WiFi, Pool, Sauna..." />
+            </label>
+            <button type="submit" className="app-button">Create Listing</button>
+          </form>
         </div>
       </div>
     </div>

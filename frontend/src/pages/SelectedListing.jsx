@@ -11,6 +11,7 @@ const calculateAverageRating = (listingReviews) => {
   return sum / listingReviews.length;
 };
 
+// Listing detail page: info, booking form, reviews, user status
 export default function SelectedListing() {
   const backendUrl = configData.backendUrl;
   const { listingId } = useParams();
@@ -94,6 +95,7 @@ export default function SelectedListing() {
       });
   }, [backendUrl, listingId, state]);
 
+  // When logged in, fetch the viewer's bookings for this listing
   useEffect(() => {
     if (!token || !listingId || !email) {
       setUserBookings([]);
@@ -126,6 +128,7 @@ export default function SelectedListing() {
       });
   }, [backendUrl, listingId, token, email]);
 
+  // Compute price per stay if user selected a range on All Listings
   useEffect(() => {
     if (!state?.startDate || !state?.endDate) {
       setDateRange(false);
@@ -454,7 +457,7 @@ export default function SelectedListing() {
                 required
               />
             </label>
-            <button type="submit">Confirm Booking</button>
+            <button type="submit" className="app-button">Confirm Booking</button>
           </form>
           {userBookings.length > 0 && (
             <div className="user-bookings-summary">

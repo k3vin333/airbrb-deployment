@@ -25,6 +25,7 @@ export default function HostedListings() {
 
   const backendUrl = configData.backendUrl;
 
+  // Load only listings owned by the logged-in host
   useEffect(() => {
     // Don't fetch if user is not logged in
     if (!email) {

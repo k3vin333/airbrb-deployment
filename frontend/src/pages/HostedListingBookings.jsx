@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import configData from '../config.json';
 import { useAuth } from '../context/AuthContext';
 
+// Host view for managing bookings + stats per listing
 export default function HostedListingBookings() {
   const { listingId } = useParams();
   const navigate = useNavigate();
@@ -72,6 +73,7 @@ export default function HostedListingBookings() {
     }
   };
 
+  // Load listing + bookings when params/auth change
   useEffect(() => {
     if (listingId && token && email) {
       loadData();
@@ -189,17 +191,17 @@ export default function HostedListingBookings() {
   const { totalDays, totalProfit } = getCurrentYearStats();
 
   return (
-    <div>
+    <div className="selected-listing">
       <h1>Bookings for listing {listingId}</h1>
       {loading && <p>Loading...</p>}
       {!loading && error && (
-        <div>
+        <div className="selected-listing-bookings">
           <p style={{ color: 'red' }}>{error}</p>
-          <button onClick={() => navigate('/hosted-listings')}>Back to Hosted Listings</button>
+          <button className="app-button" onClick={() => navigate('/hosted-listings')}>Back to Hosted Listings</button>
         </div>
       )}
       {!loading && !error && listing && (
-        <div>
+        <div className="selected-listing-bookings">
           <h2>{listing.title}</h2>
           <p>Published: {listing.postedOn || listing.publishedOn || 'This listing is not published yet'}</p>
           <p>Days online: {getPublishedDays()}</p>
@@ -208,59 +210,61 @@ export default function HostedListingBookings() {
       {!loading && !error && isOwner && bookings.length > 0 && (
         <div>
           {actionError && <p style={{ color: 'red' }}>{actionError}</p>}
-          <section>
+          <section className="selected-listing-bookings">
             <h3>This Year&apos;s Stats</h3>
             <p>Total days booked: {totalDays}</p>
             <p>Total profit: ${totalProfit.toFixed(2)}</p>
           </section>
 
-          <section>
+          <section className="selected-listing-bookings">
             <h3>Pending Booking Requests</h3>
             {pendingBookings.length === 0 ? (
               <p>No pending requests.</p>
             ) : (
-              <ul>
+              <div>
                 {pendingBookings.map((booking) => (
-                  <li key={booking.id} style={{ marginBottom: '10px' }}>
-                    <div>Booking #{booking.id}</div>
-                    <div>Status: {booking.status}</div>
-                    <div>Date range: {booking.dateRange?.from} - {booking.dateRange?.to}</div>
-                    <div>Total price: ${booking.totalPrice}</div>
+                  <div key={booking.id} className="booking-status">
+                    <p>Booking #{booking.id}</p>
+                    <p>Status: {booking.status}</p>
+                    <p>Date range: {booking.dateRange?.from} - {booking.dateRange?.to}</p>
+                    <p>Total price: ${booking.totalPrice}</p>
                     <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
                       <button
+                        className="app-button"
                         onClick={() => updateBookingStatus(booking.id, 'accept')}
                         disabled={isUpdating}
                       >
                         Accept
                       </button>
                       <button
+                        className="app-button"
                         onClick={() => updateBookingStatus(booking.id, 'decline')}
                         disabled={isUpdating}
                       >
                         Decline
                       </button>
                     </div>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
 
-          <section>
+          <section className="selected-listing-bookings">
             <h3>Booking History</h3>
             {nonPendingBookings.length === 0 ? (
               <p>No booking history yet.</p>
             ) : (
-              <ul>
+              <div>
                 {nonPendingBookings.map((booking) => (
-                  <li key={booking.id} style={{ marginBottom: '10px' }}>
-                    <div>Booking #{booking.id}</div>
-                    <div>Status: {booking.status}</div>
-                    <div>Date range: {booking.dateRange?.from} - {booking.dateRange?.to}</div>
-                    <div>Total price: ${booking.totalPrice}</div>
-                  </li>
+                  <div key={booking.id} className="booking-status">
+                    <p>Booking #{booking.id}</p>
+                    <p>Status: {booking.status}</p>
+                    <p>Date range: {booking.dateRange?.from} - {booking.dateRange?.to}</p>
+                    <p>Total price: ${booking.totalPrice}</p>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </section>
         </div>
