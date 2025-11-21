@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import App from '../App';
 
@@ -20,8 +20,10 @@ vi.mock('../config.json', () => ({
 
 describe('Admin flow happy path ui testing', () => {
   let mockFetch;
+  let listingState;
 
   beforeEach(() => {
+    listingState = null;
     // Clear localStorage
     mockLocalStorage.getItem.mockReturnValue(null);
     mockLocalStorage.setItem.mockClear();
@@ -55,6 +57,18 @@ describe('Admin flow happy path ui testing', () => {
       // Create listing endpoint
       if (url.includes('/listings/new')) {
         const body = JSON.parse(options.body);
+        listingState = {
+          id: 999,
+          title: body.title,
+          address: body.address,
+          price: body.price,
+          thumbnail: body.thumbnail || 'old-thumbnail.jpg',
+          owner: 'test@gmail.com',
+          published: false,
+          reviews: [],
+          metadata: body.metadata || {},
+          availability: []
+        };
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
@@ -65,8 +79,19 @@ describe('Admin flow happy path ui testing', () => {
       }
 
       // Update listing endpoint
-      if (url.includes('/listings/999') && options?.method === 'PUT') {
+      if (url.includes('/listings/999') && options.method === 'PUT' && !url.includes('/publish') && !url.includes('/unpublish')) {
         const body = JSON.parse(options.body);
+        listingState = {
+          ...listingState,
+          title: body.title,
+          address: body.address,
+          price: body.price,
+          thumbnail: body.thumbnail,
+          metadata: {
+            ...listingState.metadata,
+            ...body.metadata
+          }
+        };
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
@@ -76,12 +101,39 @@ describe('Admin flow happy path ui testing', () => {
         });
       }
 
-      // Get single listing (for edit page)
+      // Publish listing endpoint
+      if (url.includes('/listings/publish/')) {
+        const body = JSON.parse(options.body);
+        listingState = {
+          ...listingState,
+          published: true,
+          availability: body.availability
+        };
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ success: true })
+        });
+      }
+
+      // Unpublish listing endpoint
+      if (url.includes('/listings/unpublish/')) {
+        listingState = {
+          ...listingState,
+          published: false,
+          availability: []
+        };
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ success: true })
+        });
+      }
+
+      // Get single listing (for edit/publish refresh)
       if (url.includes('/listings/999')) {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
-            listing: {
+            listing: listingState || {
               id: 999,
               title: 'Beach House',
               address: 'Beach',
@@ -101,16 +153,18 @@ describe('Admin flow happy path ui testing', () => {
       }
 
       // Get listings (for hosted listings page)
-      if (url.includes('/listings') && !url.includes('/listings/new') && !url.includes('/listings/999')) {
+      if (url.includes('/listings')) {
+        const listings = listingState ? [{
+          id: listingState.id,
+          owner: listingState.owner,
+          title: listingState.title,
+          published: listingState.published,
+          thumbnail: listingState.thumbnail
+        }] : [];
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
-            listings: [{
-              id: 999,
-              title: 'Beach House',
-              thumbnail: 'old-thumbnail.jpg',
-              owner: 'test@gmail.com'
-            }]
+            listings
           })
         });
       }
@@ -264,6 +318,41 @@ describe('Admin flow happy path ui testing', () => {
       const requestBody = JSON.parse(updateCall[1].body);
       expect(requestBody.title).toBe('Updated Beach House');
       expect(requestBody.thumbnail).toBe('new-thumbnail.jpg');
+    }, { timeout: 3000 });
+
+    // Publish the listing by adding an availability range
+    const publishButton = screen.getByRole('button', { name: /^publish$/i });
+    fireEvent.click(publishButton);
+
+    await waitFor(() => {
+      expect(screen.getByText(/publish listing/i)).toBeInTheDocument();
+    });
+
+    const modalHeading = screen.getByText(/publish listing/i);
+    const modalContainer = modalHeading.closest('div');
+    const modal = within(modalContainer);
+
+    const startDateInput = modal.getByLabelText(/start date/i);
+    const endDateInput = modal.getByLabelText(/end date/i);
+
+    fireEvent.change(startDateInput, { target: { value: '2025-12-01' } });
+    fireEvent.change(endDateInput, { target: { value: '2025-12-05' } });
+
+    const modalPublishButton = modal.getByRole('button', { name: /^publish$/i });
+    fireEvent.click(modalPublishButton);
+
+    await waitFor(() => {
+      const calls = mockFetch.mock.calls;
+      const publishCall = calls.find(call => call[0].includes('/listings/publish/999'));
+      expect(publishCall).toBeDefined();
+
+      const requestBody = JSON.parse(publishCall[1].body);
+      expect(requestBody.availability).toEqual([{ from: '2025-12-01', to: '2025-12-05' }]);
+    }, { timeout: 3000 });
+
+    await waitFor(() => {
+      expect(screen.queryByText(/publish listing/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/published/i)).toBeInTheDocument();
     }, { timeout: 3000 });
   });
 });
