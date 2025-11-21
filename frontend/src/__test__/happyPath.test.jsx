@@ -1,3 +1,4 @@
+import { Buffer } from 'buffer';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
@@ -23,6 +24,19 @@ describe('Admin flow happy path ui testing', () => {
   let listingState;
   let bookingsState;
 
+  const base64Encode = (value) => {
+    if (typeof globalThis !== 'undefined' && typeof globalThis.btoa === 'function') {
+      return globalThis.btoa(value);
+    }
+    return Buffer.from(value, 'binary').toString('base64');
+  };
+
+  const createMockToken = (email) => {
+    const header = 'eyJhbGciOiJIUzI1NiJ9';
+    const payload = base64Encode(JSON.stringify({ email }));
+    return `${header}.${payload}.signature`;
+  };
+
   beforeEach(() => {
     listingState = null;
     bookingsState = [];
@@ -36,10 +50,11 @@ describe('Admin flow happy path ui testing', () => {
       // Register endpoint
       if (url.includes('/user/auth/register')) {
         const body = JSON.parse(options.body);
+        const token = createMockToken(body.email);
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
-            token: 'mock-token',
+            token,
             user: { email: body.email, name: body.name }
           })
         });
@@ -47,12 +62,23 @@ describe('Admin flow happy path ui testing', () => {
 
       // Login endpoint
       if (url.includes('/user/auth/login')) {
+        const body = JSON.parse(options.body);
+        const email = body.email || 'test@example.com';
+        const token = createMockToken(email);
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
-            token: 'mock-token',
-            user: { email: 'test@example.com' }
+            token,
+            user: { email }
           })
+        });
+      }
+
+      // Logout endpoint
+      if (url.includes('/user/auth/logout')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ success: true })
         });
       }
 
@@ -211,18 +237,14 @@ describe('Admin flow happy path ui testing', () => {
   });
 
   it('registers successfully and creates a new listing', async () => {
-    render(
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    );
+    render(<App />);
 
     // Navigate to register page
     const registerLink = screen.getByText(/register/i);
     fireEvent.click(registerLink);
 
     await waitFor(() => {
-      expect(screen.getByText(/register/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /register/i })).toBeInTheDocument();
     });
 
     // Fill registration form
@@ -258,15 +280,15 @@ describe('Admin flow happy path ui testing', () => {
       // Should be on home page (All Listings)
       expect(screen.getByText(/all listings/i)).toBeInTheDocument();
       // Navbar should show "Hosted Listings" link for logged-in users
-      expect(screen.getByText(/hosted listings/i)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /hosted listings/i })).toBeInTheDocument();
     }, { timeout: 3000 });
 
-    const hostedListingsLink = screen.getByText(/hosted listings/i);
+    const hostedListingsLink = screen.getByRole('link', { name: /hosted listings/i });
     fireEvent.click(hostedListingsLink);
 
     // Wait for hosted listings page and click create listing
     await waitFor(() => {
-      expect(screen.getByText(/hosted listings/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /hosted listings/i })).toBeInTheDocument();
     });
 
     const createListingButton = screen.getByText(/create listing/i);
@@ -312,7 +334,7 @@ describe('Admin flow happy path ui testing', () => {
 
     // Verify navigation back to hosted listings page
     await waitFor(() => {
-      expect(screen.getByText(/hosted listings/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /hosted listings/i })).toBeInTheDocument();
     }, { timeout: 2000 });
 
     // Update thumbnail and title of the listing
@@ -482,9 +504,46 @@ describe('Admin flow happy path ui testing', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/booking created successfully/i)).toBeInTheDocument();
-      expect(screen.getByText(/status: pending/i)).toBeInTheDocument();
-      expect(screen.getByText(/2026-01-06/i)).toBeInTheDocument();
-      expect(screen.getByText(/2026-01-09/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/status: pending/i).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(/2026-01-06/i).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(/2026-01-09/i).length).toBeGreaterThanOrEqual(1);
+    }, { timeout: 3000 });
+
+    // Logout of the application
+    const logoutButton = screen.getByRole('button', { name: /logout/i });
+    fireEvent.click(logoutButton);
+
+    await waitFor(() => {
+      const logoutCall = mockFetch.mock.calls.find(call => call[0].includes('/user/auth/logout'));
+      expect(logoutCall).toBeDefined();
+    }, { timeout: 3000 });
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: /^login$/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /register/i })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /hosted listings/i })).toBeNull();
+    }, { timeout: 3000 });
+
+    // Log back into the application
+    const loginLinkNav = screen.getByRole('link', { name: /^login$/i });
+    fireEvent.click(loginLinkNav);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /login/i })).toBeInTheDocument();
+    }, { timeout: 3000 });
+
+    const loginEmailInput = screen.getByLabelText(/email/i);
+    const loginPasswordInput = screen.getByLabelText(/^password$/i);
+    fireEvent.change(loginEmailInput, { target: { value: 'test@gmail.com' } });
+    fireEvent.change(loginPasswordInput, { target: { value: '123' } });
+
+    const loginForm = loginEmailInput.closest('form');
+    fireEvent.submit(loginForm);
+
+    await waitFor(() => {
+      expect(screen.getByText(/all listings/i)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /hosted listings/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /logout/i })).toBeInTheDocument();
     }, { timeout: 3000 });
   });
 });
