@@ -112,6 +112,18 @@ describe('Admin flow happy path ui testing', () => {
     const registerForm = nameInput.closest('form');
     fireEvent.submit(registerForm);
 
+    // Verify registration API was called with correct data
+    await waitFor(() => {
+      const calls = mockFetch.mock.calls;
+      const registerCall = calls.find(call => call[0].includes('/user/auth/register'));
+      expect(registerCall).toBeDefined();
+
+      const requestBody = JSON.parse(registerCall[1].body);
+      expect(requestBody.name).toBe('Test User');
+      expect(requestBody.email).toBe('test@gmail.com');
+      expect(requestBody.password).toBe('123');
+    }, { timeout: 2000 });
+
     // Wait for registration to complete and navigate to home
     // After successful registration, user should be logged in and see "Hosted Listings" link in navbar
     await waitFor(() => {
