@@ -403,6 +403,89 @@ describe('Admin flow happy path ui testing', () => {
       expect(screen.getByRole('button', { name: /^publish$/i })).toBeInTheDocument();
     }, { timeout: 3000 });
 
+    // Publish again so the listing can be booked from All Listings
+    const publishAgainButton = screen.getByRole('button', { name: /^publish$/i });
+    fireEvent.click(publishAgainButton);
+
+    await waitFor(() => {
+      expect(screen.getByText(/publish listing/i)).toBeInTheDocument();
+    });
+
+    const secondModalHeading = screen.getByText(/publish listing/i);
+    const secondModal = within(secondModalHeading.closest('div'));
+    const secondStartDateInput = secondModal.getByLabelText(/start date/i);
+    const secondEndDateInput = secondModal.getByLabelText(/end date/i);
+
+    fireEvent.change(secondStartDateInput, { target: { value: '2026-01-05' } });
+    fireEvent.change(secondEndDateInput, { target: { value: '2026-01-10' } });
+
+    const secondModalPublishButton = secondModal.getByRole('button', { name: /^publish$/i });
+    fireEvent.click(secondModalPublishButton);
+
+    await waitFor(() => {
+      const publishCalls = mockFetch.mock.calls.filter(call => call[0].includes('/listings/publish/999'));
+      expect(publishCalls.length).toBeGreaterThanOrEqual(2);
+      const latestCall = publishCalls[publishCalls.length - 1];
+      const requestBody = JSON.parse(latestCall[1].body);
+      expect(requestBody.availability).toEqual([{ from: '2026-01-05', to: '2026-01-10' }]);
+    }, { timeout: 3000 });
+
+    await waitFor(() => {
+      expect(screen.queryByText(/publish listing/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/published/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
+
+    // Navigate back to All Listings to make a booking as a guest
+    const homeLink = screen.getByText(/airbrb/i);
+    fireEvent.click(homeLink);
+
+    await waitFor(() => {
+      expect(screen.getByText(/all listings/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
+
+    await waitFor(() => {
+      expect(screen.getByText(/updated beach house/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
+
+    const listingHeading = screen.getByText(/updated beach house/i);
+    const listingCard = listingHeading.closest('.listing-card');
+    expect(listingCard).not.toBeNull();
+    if (listingCard) {
+      fireEvent.click(listingCard);
+    }
+
+    // Fill booking form on selected listing page
+    await waitFor(() => {
+      expect(screen.getByText(/make a booking/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
+
+    const bookingStartInput = screen.getByLabelText(/start date/i);
+    const bookingEndInput = screen.getByLabelText(/end date/i);
+
+    fireEvent.change(bookingStartInput, { target: { value: '2026-01-06' } });
+    fireEvent.change(bookingEndInput, { target: { value: '2026-01-09' } });
+
+    const bookingForm = bookingStartInput.closest('form');
+    fireEvent.submit(bookingForm);
+
+    await waitFor(() => {
+      const bookingCalls = mockFetch.mock.calls.filter(call => call[0].includes('/bookings/new/999'));
+      expect(bookingCalls.length).toBeGreaterThan(0);
+      const bookingCall = bookingCalls[bookingCalls.length - 1];
+      const requestBody = JSON.parse(bookingCall[1].body);
+      expect(requestBody.dateRange).toEqual({
+        from: '2026-01-06',
+        to: '2026-01-09'
+      });
+      expect(requestBody.totalPrice).toBe(450);
+    }, { timeout: 3000 });
+
+    await waitFor(() => {
+      expect(screen.getByText(/booking created successfully/i)).toBeInTheDocument();
+      expect(screen.getByText(/status: pending/i)).toBeInTheDocument();
+      expect(screen.getByText(/2026-01-06/i)).toBeInTheDocument();
+      expect(screen.getByText(/2026-01-09/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
   });
 });
 
