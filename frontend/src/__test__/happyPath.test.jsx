@@ -21,9 +21,11 @@ vi.mock('../config.json', () => ({
 describe('Admin flow happy path ui testing', () => {
   let mockFetch;
   let listingState;
+  let bookingsState;
 
   beforeEach(() => {
     listingState = null;
+    bookingsState = [];
     // Clear localStorage
     mockLocalStorage.getItem.mockReturnValue(null);
     mockLocalStorage.setItem.mockClear();
@@ -125,6 +127,37 @@ describe('Admin flow happy path ui testing', () => {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({ success: true })
+        });
+      }
+
+      // Create booking endpoint
+      if (url.includes('/bookings/new/')) {
+        const listingId = Number(url.split('/bookings/new/')[1]);
+        const body = JSON.parse(options.body);
+        const newBooking = {
+          id: bookingsState.length + 1,
+          listingId,
+          owner: 'test@gmail.com',
+          status: 'pending',
+          dateRange: body.dateRange,
+          totalPrice: body.totalPrice
+        };
+        bookingsState.push(newBooking);
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            bookingId: newBooking.id
+          })
+        });
+      }
+
+      // Get bookings endpoint
+      if (url.endsWith('/bookings')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            bookings: bookingsState
+          })
         });
       }
 
@@ -369,6 +402,7 @@ describe('Admin flow happy path ui testing', () => {
       expect(screen.queryByText(/published/i)).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /^publish$/i })).toBeInTheDocument();
     }, { timeout: 3000 });
+
   });
 });
 
