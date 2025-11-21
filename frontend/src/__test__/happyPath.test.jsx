@@ -354,6 +354,21 @@ describe('Admin flow happy path ui testing', () => {
       expect(screen.queryByText(/publish listing/i)).not.toBeInTheDocument();
       expect(screen.getByText(/published/i)).toBeInTheDocument();
     }, { timeout: 3000 });
+
+    // Unpublish the listing
+    const unpublishButton = screen.getByRole('button', { name: /unpublish/i });
+    fireEvent.click(unpublishButton);
+
+    await waitFor(() => {
+      const calls = mockFetch.mock.calls;
+      const unpublishCall = calls.find(call => call[0].includes('/listings/unpublish/999'));
+      expect(unpublishCall).toBeDefined();
+    }, { timeout: 3000 });
+
+    await waitFor(() => {
+      expect(screen.queryByText(/published/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^publish$/i })).toBeInTheDocument();
+    }, { timeout: 3000 });
   });
 });
 
