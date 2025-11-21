@@ -64,12 +64,53 @@ describe('Admin flow happy path ui testing', () => {
         });
       }
 
-      // Get listings (for hosted listings page)
-      if (url.includes('/listings') && !url.includes('/listings/new')) {
+      // Update listing endpoint
+      if (url.includes('/listings/999') && options?.method === 'PUT') {
+        const body = JSON.parse(options.body);
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve({
-            listings: []
+            listingId: 999,
+            ...body
+          })
+        });
+      }
+
+      // Get single listing (for edit page)
+      if (url.includes('/listings/999')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            listing: {
+              id: 999,
+              title: 'Beach House',
+              address: 'Beach',
+              price: '150',
+              thumbnail: 'old-thumbnail.jpg',
+              owner: 'test@gmail.com',
+              metadata: {
+                propertyType: 'House',
+                bathrooms: 2,
+                beds: 3,
+                amenities: '',
+                propertyImages: ''
+              }
+            }
+          })
+        });
+      }
+
+      // Get listings (for hosted listings page)
+      if (url.includes('/listings') && !url.includes('/listings/new') && !url.includes('/listings/999')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            listings: [{
+              id: 999,
+              title: 'Beach House',
+              thumbnail: 'old-thumbnail.jpg',
+              owner: 'test@gmail.com'
+            }]
           })
         });
       }
@@ -112,7 +153,7 @@ describe('Admin flow happy path ui testing', () => {
     const registerForm = nameInput.closest('form');
     fireEvent.submit(registerForm);
 
-    // Verify registration API was called with correct data
+    // ENsure registration API was called with correct data
     await waitFor(() => {
       const calls = mockFetch.mock.calls;
       const registerCall = calls.find(call => call[0].includes('/user/auth/register'));
@@ -186,6 +227,44 @@ describe('Admin flow happy path ui testing', () => {
     await waitFor(() => {
       expect(screen.getByText(/hosted listings/i)).toBeInTheDocument();
     }, { timeout: 2000 });
+
+    // Update thumbnail and title of the listing
+    // Wait for listing to appear and click Edit button
+    await waitFor(() => {
+      expect(screen.getByText(/beach house/i)).toBeInTheDocument();
+    });
+
+    const editButton = screen.getByRole('button', { name: /edit/i });
+    fireEvent.click(editButton);
+
+    // Wait for edit form to load
+    await waitFor(() => {
+      expect(screen.getByLabelText(/title/i)).toBeInTheDocument();
+    });
+
+    // Update title and thumbnail
+    const editTitleInput = screen.getByLabelText(/title/i);
+    const thumbnailInput = screen.getByLabelText(/thumbnail \(image url or base64\)/i);
+
+    fireEvent.change(editTitleInput, { target: { value: 'Updated Beach House' } });
+    fireEvent.change(thumbnailInput, { target: { value: 'new-thumbnail.jpg' } });
+
+    // Submit edit form
+    const editForm = editTitleInput.closest('form');
+    fireEvent.submit(editForm);
+
+    // Verify update API was called with correct data
+    await waitFor(() => {
+      const calls = mockFetch.mock.calls;
+      const updateCall = calls.find(call => {
+        return call[0].includes('/listings/999') && call[1]?.method === 'PUT';
+      });
+      expect(updateCall).toBeDefined();
+
+      const requestBody = JSON.parse(updateCall[1].body);
+      expect(requestBody.title).toBe('Updated Beach House');
+      expect(requestBody.thumbnail).toBe('new-thumbnail.jpg');
+    }, { timeout: 3000 });
   });
 });
 
